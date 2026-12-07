@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mặt phẳng cách điểm xa nhất</title>
+<style>
+:root{--bg:#eef4f7;--tx:#1f2d3a;--mu:#5b6f81;--ch:#d9730d;--co:#0e86a3;--ok:#2a9d5c;--vio:#7c5cc4;--red:#d63040;--line:#c9d8e2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,"Segoe UI",system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:980px;margin:0 auto;padding:14px}
+h1{font-size:1.5rem;margin:6px 0 2px}.sub{color:var(--mu);margin:0 0 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:inherit;border-radius:10px;border:1px solid var(--line);background:#fff;padding:7px 12px;cursor:pointer}
+button.p{background:var(--ch);color:#fff;border-color:var(--ch);font-weight:700}
+button.on{background:var(--tx);color:#fff;border-color:var(--tx)}
+canvas{width:100%;height:auto;aspect-ratio:1/0.78;background:#f7fbfd;border-radius:12px;border:1px solid var(--line);touch-action:none;cursor:grab}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+.row input[type=range]{flex:1;min-width:200px}
+.read{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pill{background:#f1f6f9;border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-weight:700}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.line{padding:7px 10px;border-radius:8px;cursor:pointer;font-size:1.08rem;font-family:"DejaVu Sans",Inter,system-ui,sans-serif;font-weight:600}
+.line:hover{background:#f1f6f9}.line.cur{background:#fff3e6}
+.v{position:relative;display:inline-block}.v::before{content:'→';position:absolute;top:-.62em;left:0;right:0;text-align:center;font-size:.72em;line-height:1}
+footer{color:var(--mu);font-size:.88rem;text-align:center;padding:10px}
+.hint{color:var(--mu);font-size:.9rem}
+</style></head><body><div class="wrap">
+<h1>Mặt phẳng cách điểm xa nhất</h1>
+<p class="sub">Kéo hình để xoay · kéo thanh trượt để quay mặt phẳng (P) quanh đường thẳng</p>
+<div class="card top">
+ <button class="p" id="bDe">🔊 Nghe đề bài</button>
+ <span>Tốc độ đọc <select id="spd"><option>0.8</option><option selected>1</option><option>1.25</option><option>1.5</option></select></span>
+ <span style="margin-left:auto">
+  <button id="mG" class="on">Bài toán tổng quát</button> <button id="mC">Bài cụ thể M, N, K</button></span>
+</div>
+<div class="card">
+ <canvas id="cv" width="900" height="700"></canvas>
+ <div class="row"><b id="sl">Góc quay</b><input id="rg" type="range" min="-90" max="90" step="0.5" value="45"><b id="deg">45°</b></div>
+ <div class="row">
+  <button id="bMax">Vị trí d lớn nhất</button><button id="bK">(P) chứa K (d = 0)</button><button id="bAuto">▶ Tự quay</button>
+  <label><input type="checkbox" id="cS"> Hiện mặt cầu tâm K (bình luận)</label>
+ </div>
+ <div class="read"><span class="pill" id="rd">d(K, (P)) = </span><span class="pill" id="rk">KH = </span><span class="pill" id="rs"></span></div>
+ <div class="hint" id="note"></div>
+</div>
+<div class="card">
+ <div class="tabs" id="tabs"></div>
+ <div class="row" style="margin:0 0 6px"><button id="bPlay" class="p">🔊 Nghe phần này</button><span class="hint">Bấm vào một dòng để nghe lại phần đó</span></div>
+ <div id="lines"></div>
+</div>
+<footer>GV: Nguyễn Phỉ Đức Trung · THPT Số 1 Tư Nghĩa</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const V=a=>`<span class="v">${a}</span>`;
+const SC={
+tq:['Bài toán tổng quát',['Cho đường thẳng Δ và điểm K ∉ Δ','Mặt phẳng (P) chứa Δ','Tìm (P) sao cho d(K, (P)) lớn nhất']],
+dh:['Phân tích',['(P) quay quanh Δ','d(K, (P)) thay đổi','d(K, (P)) ≤ ?  (bị chặn trên)','Cố định:  d(K, Δ) = KH','Dự đoán: max d = d(K, Δ)','Ba cách hỏi khác:','①  d(K, (P)) nhỏ nhất','②  Thay Δ bằng một điểm cố định A','③  Đường tròn giao nhỏ nhất','Trả lời ở phần Bình luận']],
+gt:['Lời giải tổng quát',['H: hình chiếu của K trên Δ','I: hình chiếu của K trên (P)','H ∈ (P):  KI ⊥ (P),  KH là đường xiên','Vuông góc < xiên:  KI ≤ KH','d(K, (P)) ≤ d(K, Δ)','Dấu "=" ⇔ I ≡ H ⇔ (P) ⊥ KH','(P) qua H, pháp tuyến '+V('KH'),'Phương pháp:','①  Tìm H trên Δ','②  Pháp tuyến n = '+V('KH'),'③  Viết phương trình (P) qua H']],
+de:['Áp dụng · Đề bài',['M(0; −1; 2)','N(−1; 1; 3)','K(0; 0; 2)','(P) ∋ M, N;  d(K, (P)) lớn nhất','(P) chứa MN: bài toán tổng quát','với Δ là đường thẳng MN']],
+ap1:['Áp dụng · Tìm hình chiếu H',[V('u')+' = '+V('MN')+' = (−1; 2; 1)','H ∈ MN:  H(−t; −1 + 2t; 2 + t)',V('KH')+' = (−t; −1 + 2t; t)',V('KH')+' ⊥ '+V('u')+'  ⇒  '+V('KH')+' · '+V('u')+' = 0','6t − 2 = 0  ⇒  t = 1/3','H(−1/3; −1/3; 7/3)']],
+ap2:['Áp dụng · Viết phương trình',[V('KH')+' = (−1/3; −1/3; 1/3) ∥ '+V('n')+' = (1; 1; −1)','(P) qua M, pháp tuyến '+V('n')+' = (1; 1; −1)','1(x − 0) + 1(y + 1) − 1(z − 2) = 0','(P):  x + y − z + 3 = 0','N:  −1 + 1 − 3 + 3 = 0  ⇒  N ∈ (P)','max d(K, (P)) = KH = √3 / 3']],
+kq:['Kết luận',['(P):  x + y − z + 3 = 0','max d(K, (P)) = √3 / 3']],
+bl:['Bình luận',['Trả lời ba cách hỏi','①  (P) chứa K:  d(K, (P)) nhỏ nhất = 0','②  Điểm A cố định:  d ≤ KA,  max ⇔ (P) ⊥ KA','③  Mặt cầu tâm O, bán kính R:  r = √(R² − d²)','r nhỏ nhất ⇔ d lớn nhất  ⇒  (P) ⊥ KH']]};
+// ---- audio ----
+let au=null;function play(k){if(au){au.pause()}au=new Audio('audio/'+k+'.mp3');au.playbackRate=+$('spd').value;au.play().catch(()=>{})}
+$('spd').onchange=()=>{if(au)au.playbackRate=+$('spd').value};
+$('bDe').onclick=()=>play('de');
+let cur='tq';
+function tabs(){$('tabs').innerHTML='';for(const k in SC){const b=document.createElement('button');b.textContent=SC[k][0];if(k==cur)b.className='on';b.onclick=()=>{cur=k;tabs();lines()};$('tabs').appendChild(b)}}
+function lines(){$('lines').innerHTML='';SC[cur][1].forEach(t=>{const d=document.createElement('div');d.className='line';d.innerHTML=t;d.onclick=()=>{[...$('lines').children].forEach(x=>x.classList.remove('cur'));d.classList.add('cur');play(cur)};$('lines').appendChild(d)})}
+$('bPlay').onclick=()=>play(cur);tabs();lines();
+// ---- 3D ----
+const cv=$('cv'),cx=cv.getContext('2d');
+const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nrm=a=>Math.hypot(...a),unit=a=>mul(a,1/nrm(a));
+function geo(H,u,e,K){u=unit(u);e=unit(e);return{H,u,e,K,L:nrm(sub(K,H)),s:cross(u,e)}}
+const GG=geo([0,0,0],[1,0,0],[0,0,-1],[0,0,1.6]);
+const HC=[-1/3,-1/3,7/3],KC=[0,0,2],MC=[0,-1,2],NC=[-1,1,3];
+const CG=geo(HC,[-1,2,1],[-1,-1,1],KC);
+let mode='G',yaw=-30,pit=22,phi=45;
+const cam={G:{s:128,c0:[0,0,.8]},C:{s:230,c0:[-.4,0,2.1]}};
+function P(p){const c=cam[mode],g=mode=='G'?GG:CG;const q=sub(p,c.c0),y=yaw*Math.PI/180,t=pit*Math.PI/180;
+ const X=q[0]*Math.cos(y)-q[1]*Math.sin(y),Y=q[0]*Math.sin(y)+q[1]*Math.cos(y);const k=cv.width/1080*1.0;
+ return[cv.width/2+c.s*k*X*1.15,cv.height*0.53-c.s*k*1.15*(q[2]*Math.cos(t)+Y*Math.sin(t))]}
+function at(g,f){const n=add(mul(g.e,Math.cos(f)),mul(g.s,Math.sin(f))),v=cross(n,g.u),kh=sub(g.K,g.H),I=sub(g.K,mul(n,dot(kh,n)));return{n,v,I,d:Math.abs(dot(kh,n))}}
+function L(a,b,col,w,dash){cx.beginPath();cx.setLineDash(dash||[]);cx.strokeStyle=col;cx.lineWidth=w;const p=P(a),q=P(b);cx.moveTo(...p);cx.lineTo(...q);cx.stroke();cx.setLineDash([])}
+function D(p,col,r,lbl,dx,dy){const q=P(p);cx.beginPath();cx.arc(q[0],q[1],r+3,0,7);cx.fillStyle='#fff';cx.fill();cx.beginPath();cx.arc(q[0],q[1],r,0,7);cx.fillStyle=col;cx.fill();if(lbl){cx.fillStyle=col;cx.font='bold 26px DejaVu Sans,Inter,sans-serif';cx.fillText(lbl,q[0]+dx,q[1]+dy)}}
+function poly(pts,col,al,ol){cx.beginPath();pts.forEach((p,i)=>{const q=P(p);i?cx.lineTo(...q):cx.moveTo(...q)});cx.closePath();cx.globalAlpha=al;cx.fillStyle=col;cx.fill();cx.globalAlpha=1;cx.strokeStyle=ol||col;cx.lineWidth=3;cx.stroke()}
+function rm(P0,d1,d2,a,col){d1=unit(d1);d2=unit(d2);const A=add(P0,mul(d1,a)),B=add(A,mul(d2,a)),C=add(P0,mul(d2,a));cx.strokeStyle=col;cx.lineWidth=3;cx.beginPath();cx.moveTo(...P(A));cx.lineTo(...P(B));cx.lineTo(...P(C));cx.stroke()}
+const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
+function draw(){
+ const g=mode=='G'?GG:CG,f=phi*Math.PI/180,{n,v,I,d}=at(g,f),sc=mode=='G'?1:1;
+ cx.clearRect(0,0,cv.width,cv.height);
+ const a0=mode=='G'?-2.2:-1.1,a1=mode=='G'?2.2:1.8,b=mode=='G'?1.4:0.95;
+ const maxed=Math.abs(phi)<1;
+ if($('cS').checked){const c=P(g.K),R=(mode=='G'?1.65:1.2*g.L*3.2);const rr=mode=='G'?1.65*cam.G.s*cv.width/1080*1.15:g.L*1.9*cam.C.s*cv.width/1080*1.15;cx.beginPath();cx.arc(c[0],c[1],rr,0,7);cx.strokeStyle='#96aaba';cx.lineWidth=2;cx.stroke()}
+ const col=maxed?'#2a9d5c':'#4f94eb';
+ poly([[a0,-b],[a1,-b],[a1,b],[a0,b]].map(([x,y])=>add(g.H,add(mul(g.u,x),mul(v,y)))),col,.22);
+ L(add(g.H,mul(g.u,a0-.5)),add(g.H,mul(g.u,a1+.5)),'#1f2d3a',5);
+ const e1=P(add(g.H,mul(g.u,a1+.5)));cx.fillStyle='#0e86a3';cx.font='bold 30px DejaVu Sans';cx.fillText('Δ',e1[0]+8,e1[1]-8);
+ const pc=P(add(g.H,add(mul(g.u,a1-.3),mul(v,b))));cx.fillStyle=col;cx.font='bold 26px DejaVu Sans';cx.fillText('(P)',pc[0]-10,pc[1]-8);
+ if($('cS').checked){const R=mode=='G'?1.65:g.L*1.9;if(R>d){const r=Math.sqrt(R*R-d*d),pts=[];for(let w=0;w<=72;w++){const t=w/72*2*Math.PI;pts.push(add(I,add(mul(g.u,r*Math.cos(t)),mul(v,r*Math.sin(t)))))}cx.beginPath();pts.forEach((p,i)=>{const q=P(p);i?cx.lineTo(...q):cx.moveTo(...q)});cx.strokeStyle='#d9730d';cx.lineWidth=5;cx.stroke();$('rs').textContent='r = √(R² − d²) = '+fmt(r)}}else $('rs').textContent='';
+ L(g.K,g.H,'#7c5cc4',4,[10,8]);
+ if(d>.02){L(g.K,I,'#d9730d',4,[]);D(I,'#d9730d',7,'I',10,18);rm(I,sub(g.K,I),g.u,.12*g.L/1.6,'#d9730d')}
+ D(g.H,'#7c5cc4',8,'H',10,22);rm(g.H,sub(g.K,g.H),g.u,.12*g.L/1.6,'#7c5cc4');
+ D(g.K,'#d63040',9,'K',-8,-16);
+ if(mode=='C'){D(MC,'#0e86a3',8,'M',-26,8);D(NC,'#0e86a3',8,'N',10,-10)}
+ const unitTxt=mode=='G'?1:1;
+ const dd=mode=='G'?d:d, KH=g.L;
+ $('rd').textContent='d(K, (P)) = '+fmt(dd,mode=='G'?2:3);$('rk').textContent='KH = d(K, Δ) = '+(mode=='G'?fmt(KH,2):'√3/3 ≈ '+fmt(KH,3));
+ $('deg').textContent=Math.round(phi)+'°';
+ $('rd').style.color=maxed?'#2a9d5c':'';
+ $('note').textContent=maxed?(mode=='G'?'(P) ⊥ KH: d(K, (P)) đạt lớn nhất = d(K, Δ).':'(P): x + y − z + 3 = 0 — đi qua M, N và vuông góc KH; d lớn nhất = √3/3.'):(Math.abs(Math.abs(phi)-90)<1?'(P) chứa K nên d = 0 (nhỏ nhất).':'Luôn có d(K, (P)) ≤ KH.');
+}
+let drag=null;cv.onpointerdown=e=>{drag=[e.clientX,e.clientY,yaw,pit];cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'};
+cv.onpointermove=e=>{if(!drag)return;yaw=drag[2]+(e.clientX-drag[0])*.4;pit=Math.max(-5,Math.min(80,drag[3]+(e.clientY-drag[1])*.3));draw()};
+cv.onpointerup=()=>{drag=null;cv.style.cursor='grab'};
+$('rg').oninput=e=>{phi=+e.target.value;stopAuto();draw()};
+let anim=null,auto=false;function glide(to){stopAuto();const from=phi,t0=performance.now();cancelAnimationFrame(anim);const st=t=>{const k=Math.min(1,(t-t0)/900),s=k*k*(3-2*k);phi=from+(to-from)*s;$('rg').value=phi;draw();if(k<1)anim=requestAnimationFrame(st)};anim=requestAnimationFrame(st)}
+function stopAuto(){auto=false;$('bAuto').textContent='▶ Tự quay'}
+$('bMax').onclick=()=>glide(0);$('bK').onclick=()=>glide(90);
+$('bAuto').onclick=()=>{if(auto){stopAuto();return}auto=true;$('bAuto').textContent='⏸ Dừng';const t0=performance.now(),p0=phi;const st=t=>{if(!auto)return;phi=80*Math.sin((t-t0)/1000*1.2+Math.asin(Math.max(-1,Math.min(1,p0/80))));$('rg').value=phi;draw();requestAnimationFrame(st)};requestAnimationFrame(st)};
+$('cS').onchange=draw;
+function setMode(m){mode=m;$('mG').className=m=='G'?'on':'';$('mC').className=m=='C'?'on':'';if(m=='C'){yaw=-112;pit=16}else{yaw=-30;pit=22}draw()}
+$('mG').onclick=()=>setMode('G');$('mC').onclick=()=>setMode('C');
+draw();
+</script></body></html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hai con kiến gặp nhau – xác suất</title>
+<style>
+:root{--bg:#eef4f7;--tx:#1f2d3a;--mu:#5b6f81;--ch:#d9730d;--co:#0e86a3;--ok:#2a9d5c;--ln:#c9d8e2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+.w{max-width:1000px;margin:auto;padding:14px}h1{font-size:22px;margin:4px 0}.sub{color:var(--mu);font-size:14px}
+.card{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:12px;margin:10px 0}
+.btn{border:1px solid var(--ln);background:#fff;border-radius:10px;padding:8px 12px;font-size:15px;cursor:pointer;color:var(--tx)}
+.btn.on{background:var(--ch);color:#fff;border-color:var(--ch)}.btn.ok{background:var(--co);color:#fff;border-color:var(--co)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:12px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+svg{width:100%;height:auto;background:#fff;border-radius:10px;display:block}
+.ro{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:16px;padding:6px 10px;border:1px solid var(--ln);border-radius:10px;margin-bottom:8px}
+.ro span:last-child{color:var(--mu);font-weight:500}.st{display:none}.st.on{display:block}
+.st p{margin:6px 0;font-size:16px;cursor:pointer}.st p.a{color:var(--ch)}.st p.b{color:var(--co)}.st p.g{color:var(--ok);font-weight:700}
+.foot{text-align:center;color:var(--mu);font-size:13px;margin:14px 0}select,input[type=range]{vertical-align:middle}
+.stat{font-size:15px;color:var(--mu)}
+</style></head><body><div class="w">
+<h1>Hai con kiến gặp nhau</h1><div class="sub">Chạy thử, chọn k, hoặc nghe thuyết minh từng bước.</div>
+<div class="card"><b>Đề bài.</b> Một lưới gồm 16 ô vuông 1 × 1 (m). Kiến 1 ở A đi lên B, chỉ sang phải hoặc lên trên. Kiến 2 ở B đi xuống A, chỉ sang trái hoặc xuống dưới. Hai kiến xuất phát cùng lúc, cùng vận tốc 1 m/phút, mỗi bước chọn ngẫu nhiên. Tính xác suất hai kiến không gặp nhau (làm tròn đến hàng phần trăm).
+ <div class="row" style="margin-top:8px"><button class="btn ok" id="bde">🔊 Nghe đề bài</button><label class="sub">Tốc độ đọc <select id="rate"><option>0.9</option><option selected>1</option><option>1.15</option><option>1.3</option></select></label></div></div>
+<div class="grid">
+<div class="card"><div class="ro"><span id="r1">Chọn k hoặc chạy thử</span><span id="r2"></span></div>
+<svg id="sv" viewBox="0 0 620 560"></svg>
+<div class="row" style="margin-top:8px"><button class="btn" id="bk">▶ Chạy một lần</button><button class="btn" id="bs">⏩ 1000 lần</button><button class="btn" id="bd">Bật/tắt đường chéo x + y = 4</button></div>
+<div class="row" style="margin-top:8px"><span class="sub">k =</span><input id="kk" type="range" min="0" max="4" value="2"><b id="kv">2</b><span class="sub">(kiến 1: phải k, lên 4 − k · kiến 2: trái 4 − k, xuống k)</span></div>
+<div class="stat" id="stat"></div></div>
+<div class="card"><div class="row" id="tabs"></div><div id="steps"></div></div></div>
+<div class="foot">GV: Nguyễn Phỉ Đức Trung · THPT Số 1 Tư Nghĩa</div></div>
+<script>
+const NS='http://www.w3.org/2000/svg',sv=document.getElementById('sv'),OX=40,OY=520,S=120;
+const P=(x,y)=>[OX+S*x,OY-S*y],C4=[1,4,6,4,1];let showD=true,k=2,run=null,pa=null;
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const q in a)e.setAttribute(q,a[q]);(p||sv).appendChild(e);return e}
+function txt(s,x,y,c,sz,anc){const t=el('text',{x,y,fill:c,'font-size':sz||20,'font-weight':700,'text-anchor':anc||'middle'});t.textContent=s}
+function seg(p,q,c,w){el('line',{x1:P(...p)[0],y1:P(...p)[1],x2:P(...q)[0],y2:P(...q)[1],stroke:c,'stroke-width':w||7,'stroke-linecap':'round'})}
+function path(pts,c){for(let i=0;i<pts.length-1;i++)seg(pts[i],pts[i+1],c)}
+function walkPts(st,steps){let [x,y]=st,o=[[x,y]];for(const s of steps){x+={R:1,L:-1}[s]||0;y+={U:1,D:-1}[s]||0;o.push([x,y])}return o}
+function ant(p,c,n){const [x,y]=P(...p);el('circle',{cx:x,cy:y,r:17,fill:c,stroke:'#fff','stroke-width':3});const t=el('text',{x,y:y+6,fill:'#fff','font-size':17,'font-weight':700,'text-anchor':'middle'});t.textContent=n}
+function draw(a1,a2,note){sv.innerHTML='';el('rect',{x:OX-10,y:OY-4*S-10,width:4*S+20,height:4*S+20,fill:'#fff'});
+ for(let i=0;i<=4;i++){seg([i,0],[i,4],'#c9d8e2',3);seg([0,i],[4,i],'#c9d8e2',3)}
+ for(let i=0;i<=4;i++)for(let j=0;j<=4;j++)el('circle',{cx:P(i,j)[0],cy:P(i,j)[1],r:5,fill:'#96aaba'});
+ if(showD){seg([4,0],[0,4],'#2a9d5c',4);for(let q=0;q<5;q++)el('circle',{cx:P(q,4-q)[0],cy:P(q,4-q)[1],r:13,fill:'none',stroke:'#2a9d5c','stroke-width':4})}
+ txt('A',OX-18,OY+30,'#1f2d3a',28);txt('B',OX+4*S+22,OY-4*S-8,'#1f2d3a',28);
+ for(let i=0;i<=4;i++){txt(i,P(i,0)[0],OY+34,'#5b6f81',15);txt(i,OX-26,P(0,i)[1]+5,'#5b6f81',15)}
+ if(a1){path(a1,'#d9730d');ant(a1[a1.length-1],'#d9730d',1)}if(a2){path(a2,'#0e86a3');ant(a2[a2.length-1],'#0e86a3',2)}else{}
+ if(!a1){ant([0,0],'#d9730d',1);ant([4,4],'#0e86a3',2)}
+}
+function setK(v){k=v;kv.textContent=v;stopRun();const a1=walkPts([0,0],[...'R'.repeat(v)+'U'.repeat(4-v)]),a2=walkPts([4,4],[...'L'.repeat(4-v)+'D'.repeat(v)]);draw(a1,a2);
+ r1.textContent='k = '+v+' · điểm ('+v+'; '+(4-v)+')';r2.textContent='Kiến 1: '+C4[v]+'/16 · Kiến 2: '+C4[v]+'/16 → cùng điểm với xác suất '+(C4[v]*C4[v])+'/256'}
+kk.oninput=()=>setK(+kk.value);
+function rnd(){let a=[0,0],b=[4,4],A=[[0,0]],B=[[4,4]];const m1=[],m2=[];
+ for(let t=0;t<8;t++){let o=[];if(a[0]<4)o.push('R');if(a[1]<4)o.push('U');const s=o[Math.random()*o.length|0];a=[a[0]+(s=='R'),a[1]+(s=='U')];A.push(a.slice());
+  o=[];if(b[0]>0)o.push('L');if(b[1]>0)o.push('D');const u=o[Math.random()*o.length|0];b=[b[0]-(u=='L'),b[1]-(u=='D')];B.push(b.slice())}
+ let met=-1;for(let t=0;t<=8;t++)if(A[t][0]==B[t][0]&&A[t][1]==B[t][1]){met=t;break}return{A,B,met}}
+function stopRun(){if(run){clearInterval(run);run=null}}
+bk.onclick=()=>{stopRun();const r=rnd();let t=0;draw([[0,0]],[[4,4]]);r1.textContent='Đang chạy…';r2.textContent='';
+ run=setInterval(()=>{t++;const lim=r.met>=0?Math.min(t,r.met):t;draw(r.A.slice(0,lim+1),r.B.slice(0,lim+1));
+  if(t>=8||(r.met>=0&&t>=r.met)){stopRun();r1.textContent=r.met>=0?'Gặp nhau sau '+r.met+' phút':'Không gặp nhau';r2.textContent=r.met>=0?'tại ('+r.A[r.met]+')':'(đã đi hết 8 phút)';}},600)};
+bs.onclick=()=>{let n=1000,m=0;for(let i=0;i<n;i++)if(rnd().met>=0)m++;stat.textContent='Mô phỏng '+n+' lần: gặp nhau '+m+' lần ≈ '+(m/n).toFixed(3).replace('.',',')+' (lý thuyết 35/128 ≈ 0,273) · không gặp ≈ '+(1-m/n).toFixed(3).replace('.',',')+' (lý thuyết 93/128 ≈ 0,727)'};
+bd.onclick=()=>{showD=!showD;setK(k)};
+const TAB=[['de','Đề bài'],['dh','Định hướng'],['b1','Bước 1'],['b2','Bước 2'],['b3','Bước 3'],['kq','Kết luận']];
+const TXT={de:[['Lưới 4 × 4 ô, mỗi ô 1 m × 1 m',''],['Kiến 1: từ A lên B, sang phải hoặc lên trên','a'],['Kiến 2: từ B xuống A, sang trái hoặc xuống dưới','b'],['Cùng lúc xuất phát, cùng tốc độ 1 m/phút',''],['Tính xác suất hai kiến không gặp nhau (làm tròn đến hàng phần trăm)','a']],
+dh:[['Mỗi kiến đi 8 đoạn × 1 m ⇒ mất 8 phút',''],['Cùng tốc độ, cùng lúc, hai đầu đối diện',''],['Chỉ có thể gặp nhau ở giữa hành trình','a'],['P(không gặp) = 1 − P(gặp)','g']],
+b1:[['Hai kiến chỉ có thể gặp nhau sau 4 phút','a'],['Gốc tọa độ A; A(0; 0), B(4; 4)',''],['Kiến 1: mỗi bước làm x + y tăng 1 ⇒ sau t phút: x + y = t','a'],['Kiến 2: xuất phát từ x + y = 8, mỗi bước giảm 1 ⇒ sau t phút: x + y = 8 − t','b'],['Gặp nhau ⇒ t = 8 − t ⇒ t = 4','g'],['Lúc đó cả hai ở nút lưới ⇒ không gặp giữa một đoạn','g']],
+b2:[['Sau 4 phút, kiến 1 đã đi 4 bước, mỗi bước xác suất 1/2 (chưa chạm biên: luôn 2 lựa chọn)','a'],['k bước sang phải, 4 − k bước lên ⇒ ở điểm (k; 4 − k), xác suất C(4; k)/16','a'],['Kiến 2 phải đứng đúng điểm ấy: sang trái 4 − k bước, xuống dưới k bước','b'],['Xác suất C(4; k)/16','b']],
+b3:[['P(gặp) = Σ [C(4; k)]² / 256, k = 0…4',''],['C(4; k): 1, 4, 6, 4, 1','a'],['Bình phương: 1, 16, 36, 16, 1','b'],['Tổng = 70',''],['P(gặp) = 70/256 = 35/128','g']],
+kq:[['P(gặp nhau) = 35/128',''],['P(không gặp) = 1 − 35/128 = 93/128','g'],['≈ 0,73 (làm tròn đến hàng phần trăm)','g']]};
+let au=null;function stop(){if(au){au.pause();au=null}}function play(n){stop();au=new Audio('audio/'+n+'.mp3');au.playbackRate=+rate.value;au.play().catch(()=>{})}
+bde.onclick=()=>play('de');rate.onchange=()=>{if(au)au.playbackRate=+rate.value};
+TAB.forEach(([n,l])=>{const b=document.createElement('button');b.className='btn';b.textContent=l;b.dataset.k=n;b.onclick=()=>{show(n);play(n)};tabs.appendChild(b);
+ const d=document.createElement('div');d.className='st';d.id='s_'+n;TXT[n].forEach(([s,c])=>{const p=document.createElement('p');p.textContent=s;p.className=c;p.onclick=()=>play(n);d.appendChild(p)});steps.appendChild(d)});
+function show(n){document.querySelectorAll('.st').forEach(e=>e.classList.toggle('on',e.id==='s_'+n));tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===n))}
+show('de');setK(2);
+</script></body></html>

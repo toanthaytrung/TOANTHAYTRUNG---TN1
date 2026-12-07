@@ -1,0 +1,18 @@
+DANG MO HINH TUONG TAC LEN MUC "GOC TRAI NGHIEM MO HINH TOAN HOC 3D"
+GV: Nguyen Phi Duc Trung
+
+BUOC 1 - Tai thu muc len GitHub (1 lan duy nhat)
+  Vao https://github.com/toanthaytrung/TOANTHAYTRUNG---TN1 > Add file > Upload files
+  Keo THU MUC "mo-hinh" (chua 9 thu muc con) vao khung > Commit changes. Cho 1-2 phut.
+
+BUOC 2 - Vao Khoi quan ly & dang ky > Quan ly mo hinh 3D, dang tung mo hinh (Khoi - Ten - Link):
+  Khoi 11 | Bat giac deu va cap so cong | https://toanthaytrung.github.io/TOANTHAYTRUNG---TN1/mo-hinh/bat-giac-deu/
+  Khoi 12 | Ong tuoi trong vuon tam giac | https://toanthaytrung.github.io/TOANTHAYTRUNG---TN1/mo-hinh/vuon-tam-giac/
+  Khoi 12 | Hai con kien gap nhau - xac suat | https://toanthaytrung.github.io/TOANTHAYTRUNG---TN1/mo-hinh/hai-kien/
+  Khoi 12 | Tong khoang cach nho nhat MA + MB | https://toanthaytrung.github.io/TOANTHAYTRUNG---TN1/mo-hinh/tong-khoang-cach/
+  Khoi 12 | Den tren da giac deu 12 canh | https://toanthaytrung.github.io/TOANTHAYTRUNG---TN1/mo-hinh/den-da-giac/
+  Khoi 12 | Khoang cach giua hai may bay - Vecto van toc | https://toanthaytrung.github.io/TOANTHAYTRUNG---TN1/mo-hinh/vecto-van-toc-hai-may-bay/
+  Khoi 12 | Mat phang cach diem xa nhat | https://toanthaytrung.github.io/TOANTHAYTRUNG---TN1/mo-hinh/mat-phang-xa-nhat/
+  Khoi 12 | Tong hai khoang cach nho nhat tren mat phang | https://toanthaytrung.github.io/TOANTHAYTRUNG---TN1/mo-hinh/tong-hai-khoang-cach/
+  Khoi 12 | The tich vat the ghep | https://toanthaytrung.github.io/TOANTHAYTRUNG---TN1/mo-hinh/the-tich-vat-the-ghep/
+  (Cot Khoi chi la de goi y, thay chon dung khoi khi dang.)

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đèn trên đa giác đều 12 cạnh</title>
+<style>
+:root{--bg:#eef4f7;--tx:#1f2d3a;--mu:#5b6f81;--ch:#d9730d;--co:#0e86a3;--ok:#2a9d5c;--ln:#c9d8e2;--red:#d63040;--blu:#4f94eb;--vio:#7c5cc4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+.w{max-width:1000px;margin:auto;padding:14px}h1{font-size:22px;margin:4px 0}.sub{color:var(--mu);font-size:14px}
+.card{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:12px;margin:10px 0}
+.btn{border:1px solid var(--ln);background:#fff;border-radius:10px;padding:8px 12px;font-size:15px;cursor:pointer;color:var(--tx)}
+.btn.on{background:var(--ch);color:#fff;border-color:var(--ch)}.btn.ok{background:var(--co);color:#fff;border-color:var(--co)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:12px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}svg{width:100%;height:auto;background:#fff;border-radius:10px;display:block}
+.ro{font-weight:700;font-size:16px;padding:6px 10px;border:1px solid var(--ln);border-radius:10px;margin-bottom:8px}
+.st{display:none}.st.on{display:block}.st p{margin:6px 0;font-size:16px;cursor:pointer}.a{color:var(--ch)}.b{color:var(--co)}.g{color:var(--ok);font-weight:700}.r{color:var(--red)}.u{color:var(--blu)}
+.foot{text-align:center;color:var(--mu);font-size:13px;margin:14px 0}.stat{font-size:15px;color:var(--mu);margin-top:6px}
+</style></head><body><div class="w">
+<h1>Đèn trên đa giác đều 12 cạnh</h1><div class="sub">Bấm vào đỉnh để đặt/bỏ bóng đỏ. Đổi số bóng đỏ, đổi hình, mô phỏng, hoặc nghe thuyết minh từng bước.</div>
+<div class="card"><b>Đề bài.</b> Khung hình trang trí dạng đa giác đều 12 cạnh A₁A₂…A₁₂. Bạn Dũng có 12 bóng đèn gồm 4 bóng đỏ và 8 bóng xanh, lắp ngẫu nhiên vào 12 đỉnh (mỗi đỉnh đúng một bóng). Gọi P là xác suất để mỗi hình vuông (bốn đỉnh là các đỉnh của đa giác) đều có ít nhất một bóng đỏ. Tính 3190·P.
+ <div class="row" style="margin-top:8px"><button class="btn ok" id="bde">🔊 Nghe đề bài</button><label class="sub">Tốc độ đọc <select id="rate"><option>0.9</option><option selected>1</option><option>1.15</option><option>1.3</option></select></label></div></div>
+<div class="grid">
+<div class="card"><div class="ro" id="r1"></div><svg id="sv" viewBox="0 0 560 560"></svg>
+<div class="row" style="margin-top:8px"><button class="btn" id="bsq">Hình vuông (3 nhóm)</button><button class="btn" id="btr">Tam giác đều (4 nhóm)</button><button class="btn" id="brd">🎲 Đặt ngẫu nhiên</button><button class="btn" id="bsim">⏩ Mô phỏng 5000 lần</button></div>
+<div class="row" style="margin-top:8px"><span class="sub">Số bóng đỏ r =</span><input id="rr" type="range" min="1" max="12" value="4"><b id="rv">4</b></div>
+<div class="stat" id="th"></div><div class="stat" id="stat"></div></div>
+<div class="card"><div class="row" id="tabs"></div><div id="steps"></div></div></div>
+<div class="foot">GV: Nguyễn Phỉ Đức Trung · THPT Số 1 Tư Nghĩa</div></div>
+<script>
+const NS='http://www.w3.org/2000/svg',sv=document.getElementById('sv'),CX=280,CY=290,R=200;
+const COL={sq:['#7c5cc4','#0e86a3','#2a9d5c'],tr:['#7c5cc4','#0e86a3','#2a9d5c','#d9730d']};
+let mode='sq',r=4,red=new Set([1,2,3,7]);
+const gcount=()=>mode==='sq'?3:4,gsize=()=>mode==='sq'?4:3;
+function groups(){const g=[];const n=gcount(),s=gsize();for(let k=1;k<=n;k++){const a=[];for(let j=0;j<s;j++)a.push(k+j*n);g.push(a)}return g}
+function V(i,k=0){const p=(i-1)*Math.PI/6;return[CX+(R+k)*Math.sin(p),CY-(R+k)*Math.cos(p)]}
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const q in a)e.setAttribute(q,a[q]);(p||sv).appendChild(e);return e}
+const SUB=['','₁','₂','₃','₄','₅','₆','₇','₈','₉','₁₀','₁₁','₁₂'];
+const C=(n,k)=>{if(k<0||k>n)return 0;let x=1;for(let i=1;i<=k;i++)x=x*(n-k+i)/i;return Math.round(x)};
+function exact(rr){const n=gcount(),s=gsize();let tot=C(12,rr),num=0;for(let j=0;j<=n;j++)num+=(j%2?-1:1)*C(n,j)*C(12-s*j,rr);return[num,tot]}
+function gcd(a,b){return b?gcd(b,a%b):a}
+function draw(){sv.innerHTML='';const pts=[];for(let i=1;i<=12;i++)pts.push(V(i).join(','));el('polygon',{points:pts.join(' '),fill:'#fff',stroke:'#96aaba','stroke-width':4});
+ groups().forEach((g,k)=>{const ok=g.some(v=>red.has(v));el('polygon',{points:g.map(v=>V(v).join(',')).join(' '),fill:'none',stroke:COL[mode][k],'stroke-width':ok?4:3,'stroke-dasharray':ok?'':'8 6',opacity:ok?1:.85})});
+ for(let i=1;i<=12;i++){const [x,y]=V(i),[lx,ly]=V(i,44);const g=el('g',{style:'cursor:pointer'});el('circle',{cx:x,cy:y,r:17,fill:red.has(i)?'#d63040':'#4f94eb',stroke:'#fff','stroke-width':3},g);
+  el('circle',{cx:x-5,cy:y-6,r:4,fill:'rgba(255,255,255,.55)'},g);const t=el('text',{x:lx,y:ly+6,'text-anchor':'middle','font-size':18,fill:'#1f2d3a'},g);t.textContent='A'+SUB[i];g.onclick=()=>toggle(i)}
+ const gs=groups(),okc=gs.filter(g=>g.some(v=>red.has(v))).length;
+ r1.textContent='Đỏ: '+red.size+'/12 · nhóm có ít nhất 1 bóng đỏ: '+okc+'/'+gcount()+(okc===gcount()?'  ✓ thỏa đề':'  ✗');
+ rr.value=red.size;rv.textContent=red.size;
+ const [n,d]=exact(red.size||1),g=gcd(n,d)||1;th.textContent='Với r = '+red.size+': P(mỗi nhóm ≥ 1 đỏ) = '+n+'/'+d+(n? ' = '+(n/g)+'/'+(d/g):'')+' ≈ '+(n/d).toFixed(4).replace('.',',')+(mode==='sq'&&red.size===4?'  →  3190·P = '+(3190*n/d).toFixed(0):'')}
+function toggle(i){if(red.has(i))red.delete(i);else red.add(i);draw()}
+function randomSet(k){const a=[...Array(12).keys()].map(x=>x+1);for(let i=11;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return new Set(a.slice(0,k))}
+brd.onclick=()=>{red=randomSet(+rr.value);draw()};rr.oninput=()=>{red=randomSet(+rr.value);draw()};
+bsq.onclick=()=>{mode='sq';bsq.classList.add('on');btr.classList.remove('on');draw()};btr.onclick=()=>{mode='tr';btr.classList.add('on');bsq.classList.remove('on');draw()};
+bsim.onclick=()=>{const k=red.size||1,N=5000;let ok=0;const gs=groups();for(let t=0;t<N;t++){const s=randomSet(k);if(gs.every(g=>g.some(v=>s.has(v))))ok++}const [n,d]=exact(k);stat.textContent='Mô phỏng '+N+' lần (r = '+k+'): '+ok+' lần thỏa ≈ '+(ok/N).toFixed(3).replace('.',',')+' (lý thuyết '+(n/d).toFixed(3).replace('.',',')+')'};
+const TAB=[['de','Đề bài'],['dh','Định hướng'],['b1','Bước 1'],['b2','Bước 2'],['b3','Bước 3'],['kq','Kết luận'],['bl','Bình luận']];
+const TXT={de:[['Đa giác đều 12 cạnh A₁A₂…A₁₂; 12 bóng: 4 đỏ, 8 xanh, lắp ngẫu nhiên, mỗi đỉnh đúng 1 bóng',''],['P: mỗi hình vuông có ít nhất 1 bóng đỏ. Tính 3190·P','a']],
+dh:[['12 đỉnh = 3 hình vuông rời nhau; mỗi đèn thuộc đúng 1 hình vuông ⇒ chia 4 bóng đỏ vào 3 nhóm',''],['Ba cách hỏi: ① mỗi hình vuông ≥ 1 đỏ (đề bài) · ② có hình vuông toàn đỏ · ③ có hình vuông toàn xanh','a'],['Giải đề bài trước: 4 đỏ vào 3 nhóm, mỗi nhóm ≥ 1 ⇒ phân bố 2 – 1 – 1','g']],
+b1:[['Hình vuông: A₁A₄A₇A₁₀ · A₂A₅A₈A₁₁ · A₃A₆A₉A₁₂ (không đỉnh chung, phủ hết 12 đỉnh)',''],['Công suất khác nhau không ảnh hưởng, chỉ xét màu','a'],['Chọn 4 vị trí trong 12 để đặt bóng đỏ: C(12; 4) = 495','g']],
+b2:[['Phân bố 2 – 1 – 1; chọn hình vuông chứa 2 đỏ: 3 cách','a'],['Chọn 2 đỉnh trong 4: C(4; 2) = 6','a'],['Mỗi hình vuông còn lại chọn 1 đỉnh: 4 cách','a'],['Số cách thuận lợi = 3 · 6 · 4 · 4 = 288','g']],
+b3:[['P = 288/495 = 32/55',''],['3190 : 55 = 58',''],['3190·P = 58 · 32 = 1856','g']],
+kq:[['3190·P = 1856','g']],
+bl:[['Toàn xanh = biến cố đối: 1 − P = 23/55','u'],['Toàn đỏ: 3/495 = 1/165','r'],['Mở rộng 1: đổi số bóng đỏ r, P = [C(12; r) − 3C(8; r) + 3C(4; r)] / C(12; r); r = 5 ⇒ 26/33 (kéo thanh r ở bên trái để thử)','a'],['Mở rộng 2: đổi hình, 12 đỉnh = 4 tam giác đều rời nhau; 4 đỏ ⇒ mỗi tam giác đúng 1 đỏ: 3⁴/495 = 9/55 (bấm nút Tam giác đều)','g']]};
+let au=null;function stop(){if(au){au.pause();au=null}}function play(n){stop();au=new Audio('audio/'+n+'.mp3');au.playbackRate=+rate.value;au.play().catch(()=>{})}
+bde.onclick=()=>play('de');rate.onchange=()=>{if(au)au.playbackRate=+rate.value};
+TAB.forEach(([n,l])=>{const b=document.createElement('button');b.className='btn';b.textContent=l;b.dataset.k=n;b.onclick=()=>{show(n);play(n)};tabs.appendChild(b);
+ const d=document.createElement('div');d.className='st';d.id='s_'+n;TXT[n].forEach(([s,c])=>{const p=document.createElement('p');p.textContent=s;p.className=c;p.onclick=()=>play(n);d.appendChild(p)});steps.appendChild(d)});
+function show(n){document.querySelectorAll('.st').forEach(e=>e.classList.toggle('on',e.id==='s_'+n));tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===n))}
+show('de');bsq.classList.add('on');draw();
+</script></body></html>

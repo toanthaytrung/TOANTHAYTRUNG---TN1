@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ống tưới trong vườn tam giác</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ống tưới trong vườn tam giác - mô hình Toán có lời giảng">
+<meta property="og:description" content="Kéo điểm D, E, xem đồ thị và nghe lời giảng từng bước. GV: Nguyễn Phỉ Đức Trung, THPT Số 1 Tư Nghĩa.">
+<meta name="description" content="Kéo điểm D, E, xem đồ thị và nghe lời giảng từng bước. GV: Nguyễn Phỉ Đức Trung, THPT Số 1 Tư Nghĩa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: bảng đen kẻ ô; hình bên trái, điều khiển và lời giải bên phải; xếp một cột trên điện thoại */
+  --bg: #0e151d;
+  --panel: #152030;
+  --line: #2a3b4e;
+  --text: #e9eff5;
+  --muted: #94a6b8;
+  --chalk: #f2a43c;   /* điều kiện, đường ống */
+  --cool: #4db4c9;    /* khu vườn */
+  --ok: #7ccf8f;
+  --font: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.5; }
+body { padding: 0 16px 32px; }
+.wrap { max-width: 1080px; margin: 0 auto; }
+header { padding: 24px 0 12px; }
+header h1 { margin: 0 0 8px; font-size: clamp(1.4rem, 3vw, 1.9rem); text-wrap: balance; }
+.problem { margin: 0; padding: 12px 16px; border-left: 3px solid var(--chalk); background: var(--panel); max-width: 70ch; }
+.problem b { color: var(--chalk); font-weight: 700; }
+.btn-de { margin-left: 8px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--chalk); background: transparent; color: var(--chalk); font: inherit; font-size: 14px; cursor: pointer; white-space: nowrap; }
+.btn-de:hover { background: var(--chalk); color: #0f141c; }
+main { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+@media (max-width: 800px) { main { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+.card h2 { margin: 0 0 10px; font-size: 0.95rem; letter-spacing: 0.02em; color: var(--muted); font-weight: 500; }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+svg { display: block; width: 100%; height: auto; touch-action: none; }
+.seg { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+button { font: inherit; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+button:hover { border-color: var(--muted); }
+button[aria-pressed="true"] { background: var(--chalk); border-color: var(--chalk); color: #1b1305; font-weight: 700; }
+button:disabled { opacity: 0.4; cursor: default; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--cool); outline-offset: 2px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+input[type=range] { width: 100%; accent-color: var(--chalk); }
+.readout { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+@media (max-width: 480px) { .readout { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.readout div { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+.readout small { display: block; color: var(--muted); font-size: 0.72rem; }
+.readout span { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 1.05rem; }
+.readout .de span { color: var(--chalk); }
+.steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.steps li { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 0.93rem; }
+.steps li.now { border-color: var(--chalk); }
+.steps li b.k { color: var(--chalk); }
+.steps .eq { font-family: var(--mono); font-size: 0.88rem; display: block; margin-top: 4px; color: var(--text); overflow-wrap: anywhere; }
+table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+tr.best td { color: var(--ok); font-weight: 700; }
+.note { color: var(--muted); font-size: 0.82rem; margin-top: 8px; }
+footer { margin-top: 20px; color: var(--muted); font-size: 0.82rem; }
+.voice { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; max-width: 100%; }
+.steps li[tabindex] { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Ống tưới trong vườn tam giác</h1>
+  <p class="problem"><b>Đề bài.</b> Bãi cỏ hình tam giác có ba cạnh 30 m, 40 m, 50 m. Đặt một ống tưới thẳng <i>DE</i>, hai đầu <i>D</i>, <i>E</i> nằm trên các cạnh, chia bãi thành hai phần có diện tích bằng nhau. Tìm độ dài ngắn nhất của ống. <button type="button" class="btn-de" id="btnDe">🔊 Nghe đề bài</button></p>
+</header>
+
+<main>
+  <section class="card" aria-label="Mô hình">
+    <h2>Kéo điểm D hoặc E trên hình</h2>
+    <svg id="stage" viewBox="0 0 450 340" role="img" aria-label="Tam giác ABC với ống tưới DE">
+      <defs>
+        <pattern id="grid" width="45" height="45" patternUnits="userSpaceOnUse"><path d="M45 0H0V45" fill="none" stroke="#1d2b3a" stroke-width="1"/></pattern>
+      </defs>
+      <rect width="450" height="340" fill="url(#grid)" rx="8"/>
+      <polygon id="tri" fill="rgba(77,180,201,0.14)" stroke="var(--cool)" stroke-width="2.5" stroke-linejoin="round"/>
+      <polygon id="small" fill="rgba(242,164,60,0.28)" stroke="none"/>
+      <g id="ghosts" style="display:none"></g>
+      <line id="pipe" stroke="var(--chalk)" stroke-width="4.5" stroke-linecap="round"/>
+      <g id="labels" font-size="14" fill="var(--text)"></g>
+      <g id="hD" style="cursor:grab"><circle r="20" fill="transparent"/><circle r="8" fill="var(--chalk)" stroke="#1b1305" stroke-width="2"/></g>
+      <g id="hE" style="cursor:grab"><circle r="20" fill="transparent"/><circle r="8" fill="var(--chalk)" stroke="#1b1305" stroke-width="2"/></g>
+      <text id="tD" font-size="15" font-style="italic" fill="var(--chalk)"></text>
+      <text id="tE" font-size="15" font-style="italic" fill="var(--chalk)"></text>
+      <text id="tPipe" font-size="13" fill="var(--chalk)" font-family="JetBrains Mono, monospace" text-anchor="middle"></text>
+    </svg>
+    <div class="seg" role="group" aria-label="Chọn đỉnh bị cắt" style="margin-top:12px">
+      <button type="button" data-v="0" aria-pressed="true">Cắt góc C (góc vuông)</button>
+      <button type="button" data-v="1" aria-pressed="false">Cắt góc A</button>
+      <button type="button" data-v="2" aria-pressed="false">Cắt góc B</button>
+    </div>
+    <label for="slider" class="note" id="sliderLabel" style="display:block;margin:0 0 4px"></label>
+    <input id="slider" type="range" step="0.01">
+    <div class="readout">
+      <div><small id="lblP">p</small><span id="oP"></span></div>
+      <div><small id="lblQ">q</small><span id="oQ"></span></div>
+      <div class="de"><small>Độ dài ống DE</small><span id="oDE"></span></div>
+      <div><small>Diện tích mỗi phần</small><span id="oArea"></span></div>
+    </div>
+    <div class="row">
+      <button type="button" id="btnBest">Đưa về vị trí ngắn nhất</button>
+      <button type="button" id="btnGhost" aria-pressed="false">Hiện ống ngắn nhất của cả 3 góc</button>
+    </div>
+  </section>
+
+  <div class="stack">
+    <section class="card" aria-label="Đồ thị">
+      <h2>Độ dài DE theo p (bấm hoặc kéo trên đồ thị)</h2>
+      <svg id="chart" viewBox="0 0 380 200" role="img" aria-label="Đồ thị độ dài DE theo p"><g id="chartG"></g></svg>
+    </section>
+
+    <section class="card" aria-label="Lời giải">
+      <h2>Lời giải từng bước</h2>
+      <div class="voice">
+        <button type="button" id="btnVoice" aria-pressed="true">Giọng đọc: Bật</button>
+        <button type="button" id="btnReplay">Đọc lại bước này</button>
+        <label class="note" style="margin:0">Tốc độ <select id="rate"><option value="0.8">Chậm</option><option value="1" selected>Vừa</option><option value="1.2">Nhanh</option></select></label>
+        <label class="note" style="margin:0;display:none">Giọng <select id="voiceSel"><option value="">Mặc định</option></select></label>
+      </div>
+      <p class="note" id="voiceNote" style="margin:0 0 10px;display:none"></p>
+      <ol class="steps" id="steps"></ol>
+      <div class="row">
+        <button type="button" id="prev">Bước trước</button>
+        <button type="button" id="next">Bước tiếp</button>
+        <span class="note" id="stepNo" style="margin:0"></span>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>GV: Nguyễn Phỉ Đức Trung · THPT Số 1 Tư Nghĩa</footer>
+</div>
+
+<script>
+(function () {
+  const NS = 'http://www.w3.org/2000/svg';
+  const PT = { A: [40, 0], B: [0, 30], C: [0, 0] };           // đơn vị: mét; góc vuông tại C
+  const X = x => 40 + 9 * x, Y = y => 300 - 9 * y;
+  const dist = (u, v) => Math.hypot(u[0] - v[0], u[1] - v[1]);
+  const fmt = (v, d = 2) => v.toFixed(d).replace('.', ',');
+  const TOTAL = Math.abs(PT.A[0] * PT.B[1] - PT.B[0] * PT.A[1]) / 2;   // 600 m²
+
+  function mk(name, V, P1, P2) {
+    const a = dist(V, P1), b = dist(V, P2);
+    const u1 = [(P1[0] - V[0]) / a, (P1[1] - V[1]) / a];
+    const u2 = [(P2[0] - V[0]) / b, (P2[1] - V[1]) / b];
+    const cos = u1[0] * u2[0] + u1[1] * u2[1];
+    return { name, V, P1, P2, a, b, u1, u2, cos, sin: Math.sqrt(1 - cos * cos) };
+  }
+  const CASES = [
+    mk('C', PT.C, PT.A, PT.B),
+    mk('A', PT.A, PT.C, PT.B),
+    mk('B', PT.B, PT.C, PT.A)
+  ];
+  const qOf = (c, p) => c.a * c.b / (2 * p);
+  const deOf = (c, p) => { const q = qOf(c, p); return Math.sqrt(p * p + q * q - 2 * p * q * c.cos); };
+  const p0Of = c => Math.sqrt(c.a * c.b / 2);
+  const minOf = c => Math.sqrt(c.a * c.b * (1 - c.cos));
+  const at = (c, t, u) => [c.V[0] + t * u[0], c.V[1] + t * u[1]];
+
+  let vi = 0, p = 36, step = 1, ghost = false;
+  const $ = id => document.getElementById(id);
+  const svg = $('stage');
+
+  // phần tử cố định của hình
+  const tri = $('tri');
+  tri.setAttribute('points', ['A', 'B', 'C'].map(k => X(PT[k][0]) + ',' + Y(PT[k][1])).join(' '));
+  function txt(parent, x, y, s, anchor) {
+    const t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', x); t.setAttribute('y', y); t.setAttribute('text-anchor', anchor || 'middle');
+    t.textContent = s; parent.appendChild(t); return t;
+  }
+  const L = $('labels');
+  txt(L, X(40) + 4, Y(0) + 22, 'A'); txt(L, X(0) - 4, Y(30) - 10, 'B'); txt(L, X(0) - 14, Y(0) + 22, 'C');
+  [['40 m', X(20), Y(0) + 22], ['30 m', X(0) - 26, Y(15) + 5], ['50 m', X(20) + 24, Y(15) - 6]].forEach(a => {
+    const t = txt(L, a[1], a[2], a[0]); t.setAttribute('fill', 'var(--muted)');
+  });
+  // góc vuông tại C
+  const ra = document.createElementNS(NS, 'path');
+  ra.setAttribute('d', `M${X(0) + 14},${Y(0)} v-14 h-14`.replace('h-14', 'h-14'));
+  ra.setAttribute('transform', 'translate(0,0)'); ra.setAttribute('fill', 'none'); ra.setAttribute('stroke', 'var(--muted)');
+  L.appendChild(ra);
+
+  // ống ngắn nhất của cả ba góc (hiện theo nút)
+  const G = $('ghosts');
+  CASES.forEach(c => {
+    const p0 = p0Of(c), D = at(c, p0, c.u1), E = at(c, p0Of(c), c.u2);
+    const ln = document.createElementNS(NS, 'line');
+    ln.setAttribute('x1', X(D[0])); ln.setAttribute('y1', Y(D[1])); ln.setAttribute('x2', X(E[0])); ln.setAttribute('y2', Y(E[1]));
+    ln.setAttribute('stroke', 'var(--ok)'); ln.setAttribute('stroke-width', 2.5); ln.setAttribute('stroke-dasharray', '6 5');
+    G.appendChild(ln);
+    const t = txt(G, (X(D[0]) + X(E[0])) / 2, (Y(D[1]) + Y(E[1])) / 2, fmt(minOf(c), 1) + ' m');
+    t.setAttribute('fill', 'var(--ok)'); t.setAttribute('font-size', 12);
+    t.setAttribute('dx', c.name === 'C' ? 14 : c.name === 'A' ? -26 : 4);
+    t.setAttribute('dy', c.name === 'C' ? -6 : c.name === 'A' ? 4 : -8);
+  });
+
+  function setP(np) {
+    const c = CASES[vi];
+    p = Math.min(c.a, Math.max(c.a / 2, np));
+    render();
+  }
+
+  function render() {
+    const c = CASES[vi];
+    const q = qOf(c, p), de = deOf(c, p);
+    const D = at(c, p, c.u1), E = at(c, q, c.u2);
+    $('small').setAttribute('points', [c.V, D, E].map(v => X(v[0]) + ',' + Y(v[1])).join(' '));
+    const pipe = $('pipe');
+    pipe.setAttribute('x1', X(D[0])); pipe.setAttribute('y1', Y(D[1]));
+    pipe.setAttribute('x2', X(E[0])); pipe.setAttribute('y2', Y(E[1]));
+    $('hD').setAttribute('transform', `translate(${X(D[0])},${Y(D[1])})`);
+    $('hE').setAttribute('transform', `translate(${X(E[0])},${Y(E[1])})`);
+    // nhãn D, E đẩy ra phía ngoài tam giác
+    const cx = (PT.A[0] + PT.B[0] + PT.C[0]) / 3, cy = (PT.A[1] + PT.B[1] + PT.C[1]) / 3;
+    function place(el, P, s) {
+      let dx = X(P[0]) - X(cx), dy = Y(P[1]) - Y(cy), n = Math.hypot(dx, dy) || 1;
+      el.setAttribute('x', X(P[0]) + dx / n * 18 - 4); el.setAttribute('y', Y(P[1]) + dy / n * 18 + 5); el.textContent = s;
+    }
+    place($('tD'), D, 'D'); place($('tE'), E, 'E');
+    const tp = $('tPipe');
+    tp.setAttribute('x', (X(D[0]) + X(E[0])) / 2); tp.setAttribute('y', (Y(D[1]) + Y(E[1])) / 2 - 12);
+    tp.textContent = fmt(de) + ' m';
+    $('ghosts').style.display = ghost ? '' : 'none';
+    // số liệu
+    const dName = c.P1 === PT.A ? 'A' : 'C', eName = c.P2 === PT.B ? 'B' : 'A';
+    $('lblP').textContent = `p = ${c.name}D (trên cạnh ${c.name}${dName}, ${fmt(c.a, 0)} m)`;
+    $('lblQ').textContent = `q = ${c.name}E (trên cạnh ${c.name}${eName}, ${fmt(c.b, 0)} m)`;
+    $('oP').textContent = fmt(p) + ' m';
+    $('oQ').textContent = fmt(q) + ' m';
+    $('oDE').textContent = fmt(de) + ' m';
+    $('oArea').textContent = fmt(0.5 * p * q * c.sin, 0) + ' m²';
+    const sl = $('slider');
+    sl.min = c.a / 2; sl.max = c.a; sl.value = p;
+    $('sliderLabel').textContent = `Vị trí điểm D: p từ ${fmt(c.a / 2, 0)} m đến ${fmt(c.a, 0)} m (q tự tính để hai phần bằng nhau)`;
+    document.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === vi)));
+    $('btnGhost').setAttribute('aria-pressed', String(ghost));
+    drawChart(c);
+    drawSteps(c);
+  }
+
+  // đồ thị DE theo p
+  const CH = { l: 48, r: 366, t: 14, b: 164 };
+  let chartLo = 0, chartHi = 1, chartC = null;
+  function drawChart(c) {
+    chartC = c;
+    const n = 80, pts = [];
+    let mn = Infinity, mx = -Infinity;
+    for (let i = 0; i <= n; i++) {
+      const pp = c.a / 2 + (c.a / 2) * i / n, v = deOf(c, pp);
+      pts.push([pp, v]); mn = Math.min(mn, v); mx = Math.max(mx, v);
+    }
+    chartLo = Math.floor(mn) - 2; chartHi = Math.ceil(mx) + 2;
+    const cx = pp => CH.l + (pp - c.a / 2) / (c.a / 2) * (CH.r - CH.l);
+    const cy = v => CH.b - (v - chartLo) / (chartHi - chartLo) * (CH.b - CH.t);
+    let h = '';
+    for (let i = 0; i <= 4; i++) {
+      const v = chartLo + (chartHi - chartLo) * i / 4, y = cy(v);
+      h += `<line x1="${CH.l}" x2="${CH.r}" y1="${y}" y2="${y}" stroke="#223244"/><text x="${CH.l - 6}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${fmt(v, 1)}</text>`;
+    }
+    for (let i = 0; i <= 4; i++) {
+      const pp = c.a / 2 + (c.a / 2) * i / 4, x = cx(pp);
+      h += `<line x1="${x}" x2="${x}" y1="${CH.t}" y2="${CH.b}" stroke="#223244"/><text x="${x}" y="${CH.b + 16}" text-anchor="middle" font-size="11" fill="var(--muted)">${fmt(pp, 1)}</text>`;
+    }
+    h += `<text x="${(CH.l + CH.r) / 2}" y="196" text-anchor="middle" font-size="11" fill="var(--muted)">p (m)</text>`;
+    h += `<text x="10" y="${(CH.t + CH.b) / 2}" font-size="11" fill="var(--muted)" transform="rotate(-90 10 ${(CH.t + CH.b) / 2})" text-anchor="middle">DE (m)</text>`;
+    h += `<path d="M${pts.map(q => cx(q[0]).toFixed(1) + ',' + cy(q[1]).toFixed(1)).join(' L')}" fill="none" stroke="var(--cool)" stroke-width="2.5"/>`;
+    const p0 = p0Of(c), m = minOf(c);
+    h += `<circle cx="${cx(p0)}" cy="${cy(m)}" r="5" fill="var(--ok)"/><text x="${cx(p0)}" y="${cy(m) + 18}" text-anchor="middle" font-size="12" fill="var(--ok)">min ${fmt(m)}</text>`;
+    h += `<line x1="${cx(p)}" x2="${cx(p)}" y1="${CH.t}" y2="${CH.b}" stroke="var(--chalk)" stroke-dasharray="4 4"/><circle cx="${cx(p)}" cy="${cy(deOf(c, p))}" r="6" fill="var(--chalk)" stroke="#1b1305" stroke-width="2"/>`;
+    $('chartG').innerHTML = h;
+  }
+  function chartPick(e) {
+    const s = $('chart'), pt = s.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const r = pt.matrixTransform(s.getScreenCTM().inverse()), c = CASES[vi];
+    const t = (r.x - CH.l) / (CH.r - CH.l);
+    setP(c.a / 2 + Math.min(1, Math.max(0, t)) * c.a / 2);
+  }
+  let chartDrag = false;
+  $('chart').addEventListener('pointerdown', e => { chartDrag = true; $('chart').setPointerCapture(e.pointerId); chartPick(e); });
+  $('chart').addEventListener('pointermove', e => { if (chartDrag) chartPick(e); });
+  $('chart').addEventListener('pointerup', () => { chartDrag = false; });
+
+  // lời giải
+  const NSTEP = 4;
+  function drawSteps(c) {
+    const ab = c.a * c.b, p0 = p0Of(c), m = minOf(c);
+    const n = c.name;
+    const items = [
+      `<b class="k">Bước 1. Đặt ẩn.</b> Cắt góc ${n}. Hai cạnh kề góc ${n} dài a = ${fmt(c.a, 0)} m và b = ${fmt(c.b, 0)} m. Đặt ${n}D = p trên cạnh a, ${n}E = q trên cạnh b. Ống DE tách ra tam giác ${n}DE.`,
+      `<b class="k">Bước 2. Hai phần bằng nhau.</b> Tam giác ${n}DE có diện tích bằng nửa bãi (${fmt(TOTAL / 2, 0)} m²), nên p·q = a·b / 2 = ${fmt(c.a, 0)}·${fmt(c.b, 0)} / 2 = ${fmt(ab / 2, 0)}.<span class="eq">½·p·q·sin ${n} = ½·(½·a·b·sin ${n}) ⇒ p·q = a·b / 2</span>`,
+      `<b class="k">Bước 3. Định lý cosin rồi Cô-si.</b><span class="eq">DE² = p² + q² − 2pq·cos ${n} ≥ 2pq(1 − cos ${n}) = ab(1 − cos ${n}) = ${fmt(ab, 0)}·(1 − ${fmt(c.cos)}) = ${fmt(ab * (1 - c.cos))}</span>Dấu "=" khi p = q = √(ab/2) = ${fmt(p0)} m.`,
+      `<b class="k">Bước 4. Kiểm tra và so sánh.</b> p = ${fmt(p0)} m nằm trong [${fmt(c.a / 2, 0)}; ${fmt(c.a, 0)}] nên đạt được, vậy góc ${n} cho DE ngắn nhất là ${fmt(m)} m. So ba góc:<table><tr><th>Cắt góc</th><th>a · b</th><th>cos</th><th>DE ngắn nhất</th></tr>${CASES.map(k => `<tr class="${minOf(k) === Math.min(...CASES.map(minOf)) ? 'best' : ''}"><td>${k.name}</td><td>${fmt(k.a, 0)}·${fmt(k.b, 0)}</td><td>${fmt(k.cos)}</td><td>${fmt(minOf(k))} m</td></tr>`).join('')}</table><span class="eq">Đáp số: DE ngắn nhất = ${fmt(Math.min(...CASES.map(minOf)), 0)} m (cắt góc A, p = q = ${fmt(p0Of(CASES[1]))} m).</span>`
+    ];
+    $('steps').innerHTML = items.slice(0, step).map((s, i) => `<li data-i="${i}" tabindex="0" role="button" title="Bấm để nghe bước này" class="${i === step - 1 ? 'now' : ''}">${s}</li>`).join('');
+    $('stepNo').textContent = `Bước ${step} / ${NSTEP}`;
+    $('prev').disabled = step <= 1; $('next').disabled = step >= NSTEP;
+  }
+
+  // kéo D hoặc E
+  let drag = null;
+  function stagePoint(e) {
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const r = pt.matrixTransform(svg.getScreenCTM().inverse());
+    return [(r.x - 40) / 9, (300 - r.y) / 9];
+  }
+  ['hD', 'hE'].forEach(id => $(id).addEventListener('pointerdown', e => { drag = id; svg.setPointerCapture(e.pointerId); e.preventDefault(); }));
+  svg.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const c = CASES[vi], w = stagePoint(e), v = [w[0] - c.V[0], w[1] - c.V[1]];
+    if (drag === 'hD') setP(v[0] * c.u1[0] + v[1] * c.u1[1]);
+    else { const q = Math.min(c.b, Math.max(c.b / 2, v[0] * c.u2[0] + v[1] * c.u2[1])); setP(c.a * c.b / (2 * q)); }
+  });
+  svg.addEventListener('pointerup', () => { drag = null; });
+
+  // ===== giọng đọc: lời thoại viết theo cách đọc (xê, đê, pê, quy...) =====
+  const synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+  let speakOn = true, rate = 1, viVoices = [];
+  const UNIT = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'];
+  const SP = { A: 'a', B: 'bê', C: 'xê' };
+  function vInt(n) {
+    n = Math.round(n);
+    if (n < 10) return UNIT[n];
+    if (n < 20) return 'mười' + (n % 10 ? ' ' + (n % 10 === 5 ? 'lăm' : UNIT[n % 10]) : '');
+    if (n < 100) { const t = Math.floor(n / 10), u = n % 10; return UNIT[t] + ' mươi' + (u ? ' ' + (u === 1 ? 'mốt' : u === 5 ? 'lăm' : UNIT[u]) : ''); }
+    if (n < 1000) { const h = Math.floor(n / 100), r = n % 100; return UNIT[h] + ' trăm' + (r === 0 ? '' : r < 10 ? ' lẻ ' + UNIT[r] : ' ' + vInt(r)); }
+    const k = Math.floor(n / 1000), r = n % 1000;
+    return vInt(k) + ' nghìn' + (r === 0 ? '' : r < 100 ? ' không trăm ' + (r < 10 ? 'lẻ ' + UNIT[r] : vInt(r)) : ' ' + vInt(r));
+  }
+  function vNum(x, d) {
+    const s = x.toFixed(d == null ? 2 : d), parts = s.split('.'), fr = parts[1] ? parts[1].replace(/0+$/, '') : '';
+    return vInt(+parts[0]) + (fr ? ' phẩy ' + fr.split('').map(ch => UNIT[+ch]).join(' ') : '');
+  }
+  function narr(i, c) {
+    const n = SP[c.name], ab = c.a * c.b, p0 = p0Of(c), m = minOf(c);
+    const best = CASES.reduce((u, k) => minOf(k) < minOf(u) ? k : u);
+    return [
+      `Bước một. Đặt ẩn. Ta cắt góc ${n}. Hai cạnh kề góc ${n} dài a bằng ${vNum(c.a)} mét và bê bằng ${vNum(c.b)} mét. Đặt ${n} đê bằng pê, nằm trên cạnh dài ${vNum(c.a)} mét, và ${n} e bằng quy, nằm trên cạnh dài ${vNum(c.b)} mét. Ống đê e tách ra tam giác ${n} đê e.`,
+      `Bước hai. Hai phần bằng nhau. Tam giác ${n} đê e có diện tích bằng một nửa bãi, tức là ${vNum(TOTAL / 2, 0)} mét vuông. Diện tích tam giác ${n} đê e bằng một phần hai pê nhân quy nhân sin góc ${n}. Còn cả bãi bằng một phần hai a nhân bê nhân sin góc ${n}. Cho nên pê nhân quy bằng a nhân bê chia hai, bằng ${vNum(c.a, 0)} nhân ${vNum(c.b, 0)} chia hai, bằng ${vNum(ab / 2, 0)}.`,
+      `Bước ba. Dùng định lý cô sin cho tam giác ${n} đê e. Đê e bình phương bằng pê bình phương cộng quy bình phương trừ hai pê quy cô sin góc ${n}. Theo bất đẳng thức Cô-si, pê bình phương cộng quy bình phương lớn hơn hoặc bằng hai pê quy. Suy ra đê e bình phương lớn hơn hoặc bằng hai pê quy nhân một trừ cô sin góc ${n}. Biểu thức này bằng a bê nhân một trừ cô sin, bằng ${vNum(ab, 0)} nhân một trừ ${vNum(c.cos)}, bằng ${vNum(ab * (1 - c.cos))}. Dấu bằng xảy ra khi pê bằng quy, bằng căn của a bê chia hai, bằng ${vNum(p0)} mét.`,
+      `Bước bốn. Kiểm tra và so sánh. Pê bằng ${vNum(p0)} mét nằm trong đoạn từ ${vNum(c.a / 2, 0)} đến ${vNum(c.a, 0)} mét, nên đạt được. Vậy cắt góc ${n} thì ống ngắn nhất dài ${vNum(m)} mét. So sánh ba góc: ${CASES.map(k => 'cắt góc ' + SP[k.name] + ' được ' + vNum(minOf(k)) + ' mét').join(', ')}. Ngắn nhất là cắt góc ${SP[best.name]}. Đáp số: ống ngắn nhất dài ${vNum(minOf(best), 0)} mét.`
+    ][i];
+  }
+  let au = null;
+  function stopSpeech() { try { if (synth) synth.cancel(); } catch (e) {} if (au) { au.pause(); au = null; } }
+  // phát file âm thanh đã thu sẵn (audio/xe1.mp3 theo góc và bước); lỗi thì dùng giọng máy
+  function playStep(i, force) {
+    if (!speakOn && !force) return;
+    stopSpeech();
+    const c = CASES[vi], key = c.name.toLowerCase() + (i + 1);
+    const a = new Audio('audio/' + key + '.mp3');
+    au = a; a.playbackRate = rate;
+    a.addEventListener('error', () => { if (au === a) { au = null; say(narr(i, c), force); } });
+    const pr = a.play(); if (pr && pr.catch) pr.catch(() => {});
+  }
+  function say(text, force) {
+    if (!synth || (!speakOn && !force)) return;
+    if (!viVoices.length) { loadVoices(); if (!viVoices.length) { $('voiceNote').style.color = 'var(--chalk)'; return; } }
+    try {
+      synth.cancel();
+      const voice = viVoices.find(v => v.name === $('voiceSel').value);
+      text.split(/\.\s*/).filter(s => s.trim()).forEach(s => {
+        const u = new SpeechSynthesisUtterance(s);
+        u.lang = 'vi-VN'; u.rate = rate; if (voice) u.voice = voice;
+        synth.speak(u);
+      });
+    } catch (e) {}
+  }
+  function speakBest() {
+    if (!viVoices.length) return;
+    const c = CASES[vi];
+    say(`Ống ngắn nhất khi pê bằng quy, bằng ${vNum(p0Of(c))} mét. Khi đó đê e dài ${vNum(minOf(c))} mét.`);
+  }
+  function loadVoices() {
+    const note = $('voiceNote'), sel = $('voiceSel');
+    if (!synth) { note.textContent = 'Trình duyệt này không hỗ trợ giọng đọc.'; return; }
+    viVoices = synth.getVoices().filter(v => /^vi/i.test(v.lang));
+    const cur = sel.value;
+    sel.innerHTML = '';
+    if (!viVoices.length) { const o = document.createElement('option'); o.value = ''; o.textContent = 'Mặc định'; sel.appendChild(o); }
+    viVoices.forEach(v => { const o = document.createElement('option'); o.value = v.name; o.textContent = v.name; sel.appendChild(o); });
+    if (cur) sel.value = cur;
+    note.textContent = viVoices.length ? '' : 'Máy này chưa có giọng tiếng Việt nên trang không đọc (đọc bằng giọng nước ngoài sẽ sai). Cách thêm, tên mục có thể khác tùy máy: Windows: Cài đặt > Thời gian và ngôn ngữ > Giọng nói > Thêm giọng > Tiếng Việt (trình duyệt Edge thường có sẵn giọng Việt). iPhone: Cài đặt > Trợ năng > Nội dung được đọc > Giọng nói > Tiếng Việt. Android: Cài đặt > Chuyển văn bản thành giọng nói > Google > cài dữ liệu giọng Tiếng Việt. Sau đó tải lại trang.';
+  }
+  loadVoices();
+  if (synth) synth.onvoiceschanged = loadVoices;
+  $('btnVoice').addEventListener('click', () => {
+    speakOn = !speakOn;
+    $('btnVoice').setAttribute('aria-pressed', String(speakOn));
+    $('btnVoice').textContent = 'Giọng đọc: ' + (speakOn ? 'Bật' : 'Tắt');
+    if (speakOn) playStep(step - 1); else stopSpeech();
+  });
+  $('btnReplay').addEventListener('click', () => playStep(step - 1, true));
+  $('btnDe').addEventListener('click', () => { stopSpeech(); const a = new Audio('audio/de.mp3'); au = a; a.playbackRate = rate; const pr = a.play(); if (pr && pr.catch) pr.catch(() => {}); });
+  $('rate').addEventListener('change', e => { rate = +e.target.value; if (au) au.playbackRate = rate; });
+  function stepClick(e) {
+    const li = e.target.closest('li[data-i]');
+    if (li) playStep(+li.dataset.i, true);
+  }
+  $('steps').addEventListener('click', stepClick);
+  $('steps').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); stepClick(e); } });
+
+  // điều khiển
+  $('slider').addEventListener('input', e => setP(+e.target.value));
+  document.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => {
+    const old = CASES[vi], t = (p - old.a / 2) / (old.a / 2);
+    stopSpeech(); vi = +b.dataset.v; const c = CASES[vi]; setP(c.a / 2 + t * c.a / 2);
+  }));
+  $('btnGhost').addEventListener('click', () => { ghost = !ghost; render(); });
+  $('prev').addEventListener('click', () => { step = Math.max(1, step - 1); render(); playStep(step - 1); });
+  $('next').addEventListener('click', () => { step = Math.min(NSTEP, step + 1); render(); playStep(step - 1); });
+  $('btnBest').addEventListener('click', () => {
+    const target = p0Of(CASES[vi]), from = p; speakBest();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setP(target); return; }
+    const t0 = performance.now();
+    (function tick(now) {
+      const k = Math.min(1, (now - t0) / 600);
+      setP(from + (target - from) * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(tick);
+    })(t0);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

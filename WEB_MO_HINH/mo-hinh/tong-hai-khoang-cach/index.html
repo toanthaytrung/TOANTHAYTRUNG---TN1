@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tổng hai khoảng cách nhỏ nhất trên mặt phẳng</title>
+<style>
+:root{--bg:#0c322f;--card:#0f3f3a;--ink:#fff;--dim:#bfe0d9;--y:#ffd640;--c:#5ae1ff;--o:#ffa046;--g:#64f096;--p:#ff7daa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;font-weight:600;line-height:1.5}
+.w{max-width:900px;margin:0 auto;padding:16px}h1{font-size:24px;color:var(--y);margin:8px 0}
+.card{background:var(--card);border:2px solid #1d6a62;border-radius:14px;padding:14px;margin:12px 0}
+button{font:inherit;font-weight:800;border:0;border-radius:10px;padding:9px 14px;margin:3px;background:var(--y);color:#10302c;cursor:pointer}
+button.s{background:#1d6a62;color:#fff}canvas{width:100%;background:#0a2a28;border-radius:12px;touch-action:none}
+.m{font-family:"DejaVu Sans",Cambria,serif}.k{color:var(--g)}.o{color:var(--o)}.c{color:var(--c)}.p{color:var(--p)}
+.st{padding:8px 10px;border-left:5px solid #1d6a62;margin:6px 0;border-radius:6px;cursor:pointer}.st.on{border-color:var(--y);background:#144f48}
+footer{color:var(--dim);font-size:14px;text-align:center;margin:18px 0}
+</style></head><body><div class="w">
+<h1>Tổng hai khoảng cách nhỏ nhất trên mặt phẳng</h1>
+<div class="card"><b>Bài toán tổng quát.</b> Cho mặt phẳng (P) và hai điểm A, B không thuộc (P). Tìm M ∈ (P) để <span class="m">MA + MB</span> nhỏ nhất.
+<div><button onclick="play(1)">🔊 Nghe bài toán &amp; phân tích</button><button onclick="play(2)">🔊 Nghe lời giải tổng quát</button><button onclick="play(3)">🔊 Nghe phần áp dụng</button><button onclick="play(4)">🔊 Nghe bình luận</button>
+<button class="s" onclick="stop()">⏹ Dừng</button> Tốc độ <select id="sp" onchange="rate()"><option>0.8</option><option selected>1</option><option>1.25</option><option>1.5</option></select></div></div>
+<div class="card"><b>Mô hình không gian</b> (mặt phẳng (P) vẽ hình bình hành; nét đứt là phần khuất sau (P)). <span style="color:var(--dim)">Kéo A và B (hoặc kéo M) để thử.</span>
+<canvas id="cv" width="900" height="520"></canvas><div id="info" class="m" style="margin-top:8px"></div></div>
+<div class="card"><b>Lời giải</b> (nhấp một dòng để nghe lại phần tương ứng)
+<div class="st" onclick="play(2)"><b class="o">TH1: A, B khác phía</b> (f(A)·f(B) &lt; 0): <span class="m">MA + MB ≥ AB</span>, dấu “=” khi M = AB ∩ (P). min = AB.<br>VD: (P): 2x − y + 2z − 3 = 0, A(2;−2;3), C(0;0;−3): f(A)=9, f(C)=−9 ⇒ M là trung điểm AC = (1;−1;0), min = AC = 2√11.</div>
+<div class="st" onclick="play(2)"><b class="k">TH2: A, B cùng phía</b> (f(A)·f(B) &gt; 0): A′ đối xứng A qua (P); <span class="m">MA + MB = MA′ + MB ≥ A′B</span>, dấu “=” khi M = A′B ∩ (P). Quy về TH1.</div>
+<div class="st" onclick="play(3)"><b>Áp dụng:</b> (P): 2x − y + 2z − 3 = 0, A(2;−2;3), B(6;2;1). f(A)=f(B)=9 ⇒ cùng phía.<br><span class="m">n=(2;−1;2), d(A,(P))=9/3=3, A′=A−2n=(−2;0;−1)</span>; A′B=(8;2;2) ⇒ A′B=6√2.<br><span class="m">f(A′)=−9, f(B)=9</span> ⇒ M là trung điểm A′B ⇒ <b class="k">M(2;1;0), min = 6√2</b>.</div>
+<div class="st" onclick="play(4)"><b class="p">Hỏi khác:</b> <span class="m">MA² + MB² = 2MI² + ½AB²</span> (I là trung điểm AB) nhỏ nhất khi M là hình chiếu của I lên (P). Với bài trên: I(4;0;2) ⇒ M(2;1;0), min = 2·3² + 18 = <b>36</b>.</div></div>
+<footer>GV: Nguyễn Phỉ Đức Trung · Trường THPT Số 1 Tư Nghĩa</footer></div>
+<script>
+var au=null,sp=1;function play(n){stop();au=new Audio('audio/'+n+'.mp3');au.playbackRate=+document.getElementById('sp').value;au.play().catch(function(){})}
+function stop(){if(au){au.pause();au=null}}function rate(){if(au)au.playbackRate=+document.getElementById('sp').value}
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),PY=300,U=50;
+var POLY=[[40,365],[700,365],[880,235],[220,235]];
+var A={x:300,y:150},B={x:640,y:170},mx=450,drag=null;
+function inPoly(x,y){var c=false;for(var i=0,j=3;i<4;j=i++){var a=POLY[i],b=POLY[j];if((a[1]>y)!=(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function refl(p){return{x:p.x,y:2*PY-p.y}}
+function d(p,q){return Math.hypot(p.x-q.x,p.y-q.y)/U}
+function ix(p,q){var t=(PY-p.y)/(q.y-p.y);return{x:p.x+(q.x-p.x)*t,y:PY}}
+function dot(p,c,l,dx,dy,r){g.fillStyle=c;g.beginPath();g.arc(p.x,p.y,r||10,0,7);g.fill();g.font='bold 26px Inter,Arial';g.fillText(l,p.x+(dx||-8),p.y+(dy||-18))}
+function run(p,q,c,w,dash){g.strokeStyle=c;g.lineWidth=w;g.setLineDash(dash?[9,8]:[]);g.beginPath();g.moveTo(p.x,p.y);g.lineTo(q.x,q.y);g.stroke();g.setLineDash([])}
+function hseg(p,q,c,w){var n=Math.ceil(Math.hypot(q.x-p.x,q.y-p.y)/5)+2,pts=[],hid=[],k;
+for(k=0;k<=n;k++)pts.push({x:p.x+(q.x-p.x)*k/n,y:p.y+(q.y-p.y)*k/n});
+for(k=0;k<n;k++){var mx_=(pts[k].x+pts[k+1].x)/2,my=(pts[k].y+pts[k+1].y)/2;hid.push(my>PY+1&&inPoly(mx_,my))}
+var i=0;while(i<n){var j=i;while(j<n-1&&hid[j+1]==hid[i])j++;run(pts[i],pts[j+1],c,w,hid[i]);i=j+1}}
+function draw(){g.clearRect(0,0,900,520);
+g.fillStyle='rgba(30,120,135,.55)';g.beginPath();g.moveTo(POLY[0][0],POLY[0][1]);for(var i=1;i<4;i++)g.lineTo(POLY[i][0],POLY[i][1]);g.closePath();g.fill();
+g.strokeStyle='#5ae1ff';g.lineWidth=5;g.stroke();g.fillStyle='#5ae1ff';g.font='bold 26px Inter,Arial';g.fillText('(P)',800,262);
+var same=(A.y-PY)*(B.y-PY)>0,M={x:mx,y:PY},A2=refl(A),best,Mb;
+if(same){Mb=ix(A2,B);best=d(A2,B);var H={x:A.x,y:PY};hseg(A,A2,'#ff7daa',3);dot(H,'#fff','H',-34,-14,7);dot(A2,'#ff7daa','A′',-12,34);hseg(A2,Mb,'#64f096',5);hseg(Mb,B,'#64f096',5)}
+else{Mb=ix(A,B);best=d(A,B);hseg(A,Mb,'#64f096',5);hseg(Mb,B,'#64f096',5)}
+hseg(A,M,'#ffa046',2.5);hseg(M,B,'#ffa046',2.5);
+dot(A,'#ffd640','A');dot(B,'#ffd640','B',-8,B.y>PY?34:-18);
+g.fillStyle='#fff';g.beginPath();g.arc(M.x,M.y,10,0,7);g.fill();g.fillText('M',M.x-9,M.y+34);
+g.fillStyle='#64f096';g.beginPath();g.arc(Mb.x,Mb.y,7,0,7);g.fill();
+var s=d(A,M)+d(M,B);document.getElementById('info').innerHTML=(same?'<b class="k">Cùng phía</b>: lấy A′ đối xứng A qua (P), min = A′B':'<b class="o">Khác phía</b>: min = AB')+' = <b>'+best.toFixed(2)+'</b> &nbsp;|&nbsp; M hiện tại: MA + MB = <b>'+s.toFixed(2)+'</b>'+(s-best<0.05?' <b class="k">✓ nhỏ nhất</b>':'')}
+function pos(e){var r=cv.getBoundingClientRect();var t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*900/r.width,y:(t.clientY-r.top)*520/r.height}}
+function dn(e){var p=pos(e);var M={x:mx,y:PY};var c=[['A',A],['B',B],['M',M]].map(function(a){return[Math.hypot(a[1].x-p.x,a[1].y-p.y),a[0]]}).sort(function(a,b){return a[0]-b[0]})[0];if(c[0]<40)drag=c[1];e.preventDefault()}
+function mv(e){if(!drag)return;var p=pos(e);if(drag=='M')mx=Math.max(130,Math.min(790,p.x));else{var o=drag=='A'?A:B;o.x=Math.max(20,Math.min(880,p.x));o.y=Math.max(40,Math.min(500,p.y));if(Math.abs(o.y-PY)<25)o.y=PY+(o.y>=PY?25:-25)}draw();e.preventDefault()}
+cv.addEventListener('mousedown',dn);cv.addEventListener('touchstart',dn,{passive:false});window.addEventListener('mousemove',mv);cv.addEventListener('touchmove',mv,{passive:false});window.addEventListener('mouseup',function(){drag=null});window.addEventListener('touchend',function(){drag=null});draw();
+</script></body></html>

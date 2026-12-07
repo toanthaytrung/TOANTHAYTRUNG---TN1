@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Khoảng cách giữa hai máy bay · Vectơ vận tốc</title>
+<style>
+:root{--bg:#eef4f7;--grid:#dbe6ec;--card:#fff;--bd:#c9d8e2;--tx:#1f2d3a;--mut:#5b6f81;--org:#d9730d;--grn:#2a9d5c;--blu:#0e86a3;--red:#c0392b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 Inter,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+h1{font-size:24px;margin:8px 0 2px}.sub{color:var(--mut);margin:0 0 14px}
+.card{background:var(--card);border:1.5px solid var(--bd);border-radius:16px;padding:14px;margin:12px 0}
+canvas{width:100%;height:auto;display:block;background:#fff;border-radius:10px}
+button,select{font:inherit;border:1.5px solid var(--bd);background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;color:var(--tx)}
+button.pri{background:var(--blu);color:#fff;border-color:var(--blu)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=range]{width:100%}
+.step{border:1.5px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0;cursor:pointer;background:#fff}
+.step.on{border-color:var(--grn);box-shadow:0 0 0 2px #2a9d5c33}
+.step b{color:var(--blu)}.mono{font-family:"DejaVu Sans",Consolas,monospace}
+.big{font-size:22px;font-weight:700;color:var(--grn)}
+.ro{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-weight:600}
+footer{color:var(--mut);font-size:14px;text-align:center;margin:18px 0}
+</style></head><body><div class="wrap">
+<h1>Khoảng cách giữa hai máy bay</h1>
+<p class="sub">Vectơ vận tốc · chuyển động thẳng đều trong không gian</p>
+
+<div class="card"><b>Đề bài.</b> Trong hệ trục <i>Oxyz</i> (đơn vị km), máy bay 1 ở <span class="mono">A(0; 35; 10)</span> bay theo hướng <span class="mono">(3; 4; 0)</span> với tốc độ 900 km/h; máy bay 2 ở <span class="mono">B(31; 10; 11)</span> bay theo hướng <span class="mono">(5; 12; 0)</span> với tốc độ 910 km/h. Khoảng cách an toàn tối thiểu là 9,3 km. Sau ít nhất bao nhiêu phút kể từ lúc theo dõi thì hai máy bay vi phạm khoảng cách an toàn (làm tròn đến hàng phần trăm)?
+<div class="row" style="margin-top:8px"><button class="pri" onclick="play('de')">🔊 Nghe đề bài</button><button onclick="play('dh')">🔊 Nghe định hướng</button><label>Tốc độ đọc <select id="rate" onchange="setRate()"><option>0.85</option><option selected>1</option><option>1.15</option><option>1.3</option></select></label></div></div>
+
+<div class="card"><b>1) Kéo thanh thời gian: hai máy bay (nhìn từ trên xuống)</b>
+<canvas id="c1" width="840" height="520"></canvas>
+<div class="row"><b>t =</b><span id="tv">0,00</span> phút</div>
+<input id="t" type="range" min="0" max="20" step="0.01" value="0">
+<div class="ro"><span>Khoảng cách <b>d = <span id="dv">39,84</span> km</b></span><span id="st"></span></div></div>
+
+<div class="card"><b>2) Đồ thị khoảng cách d(t)</b>
+<canvas id="c2" width="840" height="420"></canvas></div>
+
+<div class="card"><b>3) Lời giải từng bước</b> (chạm vào một bước để nghe lại)
+<div class="row" style="margin:6px 0"><button onclick="goStep(-1)">◀ Trước</button><button onclick="goStep(1)">Sau ▶</button><button class="pri" onclick="playAll()">▶ Nghe cả bài</button></div>
+<div class="step" id="s1" onclick="sel(1)"><b>Chuẩn hóa vectơ hướng.</b><br><span class="mono">v₁ = 900·(3;4;0)/5 = (540; 720; 0)</span><br><span class="mono">v₂ = 910·(5;12;0)/13 = (350; 840; 0)</span> (km/h)</div>
+<div class="step" id="s2" onclick="sel(2)"><b>Vận tốc tương đối và vị trí tương đối.</b><br><span class="mono">r = v₂ − v₁ = (−190; 120; 0)</span>, <span class="mono">w = AB = (31; −25; 1)</span><br>Nhìn từ A, máy bay 2 ở vị trí <span class="mono">w + t·r</span>, nên <span class="mono">d²(t) = |w + t·r|² = 50500t² − 17780t + 1587</span>.</div>
+<div class="step" id="s3" onclick="sel(3)"><b>Giải d(t) ≤ 9,3.</b><br><span class="mono">50500t² − 17780t + 1500,51 ≤ 0 ⇔ t ∈ [0,1403; 0,2118] giờ = [8,42; 12,71] phút</span></div>
+<div class="step" id="s4" onclick="sel(4)"><b>Kết luận.</b> <span class="big">Sau ít nhất 8,42 phút.</span></div>
+<div class="step" id="s5" onclick="sel(5)"><b>Bình luận.</b> Khoảng cách gần nhất là 4,69 km lúc 10,56 phút. Hai quỹ đạo cắt nhau tại (93,2; 159,3) nhưng máy bay 2 tới đó chậm hơn máy bay 1 khoảng 18,4 giây, nên không va chạm. Kéo thanh dưới đây để xem nếu máy bay 2 đi sớm hơn τ giây thì khoảng cách gần nhất đổi thế nào.</div></div>
+
+<div class="card"><b>4) Thử độ lệch thời gian τ</b>
+<canvas id="c3" width="840" height="380"></canvas>
+<div class="row"><b>τ =</b><span id="tauv">0,0</span> giây (máy bay 2 đi sớm hơn)</div>
+<input id="tau" type="range" min="0" max="40" step="0.1" value="0">
+<div class="ro"><span>Khoảng cách gần nhất: <b id="dmv">4,69</b> km</span><span style="color:var(--grn)">Đường bay cách nhau 1 km</span></div></div>
+
+<footer>GV: Nguyễn Phỉ Đức Trung · THPT Số 1 Tư Nghĩa</footer></div>
+<script>
+const A0=[0,35],B0=[31,10],VA=[540,720],VB=[350,840];
+function dist(th,tauS){const w=[31+VB[0]*(tauS||0)/3600+th*(-190),-25+(VB[1]*(tauS||0)/3600)+th*120,1];return Math.hypot(w[0],w[1],w[2])}
+function dmin(tauS){const w=[31+VB[0]*tauS/3600,-25+VB[1]*tauS/3600,1],r=[-190,120,0];const dot=w[0]*r[0]+w[1]*r[1];const rr=r[0]*r[0]+r[1]*r[1];return Math.sqrt(w[0]*w[0]+w[1]*w[1]+1-dot*dot/rr)}
+const $=id=>document.getElementById(id);
+function cv(id){const c=$(id);return [c,c.getContext("2d")]}
+function grid(g,W,H,px,py,xs,ys,lx,ly){g.strokeStyle="#dbe6ec";g.lineWidth=1;g.fillStyle="#5b6f81";g.font="17px sans-serif";
+ xs.forEach(x=>{const p=px(x);g.beginPath();g.moveTo(p,10);g.lineTo(p,H-26);g.stroke();g.fillText(x,p-8,H-8)});
+ ys.forEach(y=>{const p=py(y);g.beginPath();g.moveTo(36,p);g.lineTo(W-10,p);g.stroke();g.fillText(y,4,p+4)});
+ g.fillText(lx,W-70,H-8);g.fillText(ly,40,20)}
+function dot(g,x,y,c,l){g.fillStyle=c;g.beginPath();g.arc(x,y,9,0,7);g.fill();g.strokeStyle="#fff";g.lineWidth=3;g.stroke();g.font="bold 18px sans-serif";g.fillStyle=c;g.fillText(l,x+12,y-10)}
+function draw1(){const [c,g]=cv("c1"),W=c.width,H=c.height;g.clearRect(0,0,W,H);
+ const s=Math.min((W-60)/300,(H-40)/200),px=x=>40+(x+20)*s,py=y=>H-26-(y+10)*s;
+ grid(g,W,H,px,py,[0,50,100,150,200,250],[0,50,100,150],"x (km)","y (km)");
+ const th=+$("t").value/60,ts=th*3600,pa=[A0[0]+VA[0]*th,A0[1]+VA[1]*th],pb=[B0[0]+VB[0]*th,B0[1]+VB[1]*th];
+ g.lineWidth=3;g.globalAlpha=.35;g.strokeStyle="#0e86a3";g.beginPath();g.moveTo(px(A0[0]),py(A0[1]));g.lineTo(px(A0[0]+VA[0]*.2),py(A0[1]+VA[1]*.2));g.stroke();
+ g.strokeStyle="#d9730d";g.beginPath();g.moveTo(px(B0[0]),py(B0[1]));g.lineTo(px(B0[0]+VB[0]*.2),py(B0[1]+VB[1]*.2));g.stroke();g.globalAlpha=1;
+ const d=dist(th);g.strokeStyle=d<=9.3?"#c0392b":"#e8a9a2";g.lineWidth=3;g.beginPath();g.arc(px(pa[0]),py(pa[1]),9.3*s,0,7);g.stroke();
+ g.strokeStyle="#5b6f81";g.setLineDash([6,5]);g.beginPath();g.moveTo(px(pa[0]),py(pa[1]));g.lineTo(px(pb[0]),py(pb[1]));g.stroke();g.setLineDash([]);
+ dot(g,px(pa[0]),py(pa[1]),"#0e86a3","A");dot(g,px(pb[0]),py(pb[1]),"#d9730d","B");
+ $("tv").textContent=(th*60).toFixed(2).replace(".",",");$("dv").textContent=d.toFixed(2).replace(".",",");
+ $("st").innerHTML=d<=9.3?'<b style="color:#c0392b">Vi phạm khoảng cách an toàn</b>':'<span style="color:#2a9d5c">An toàn</span>';draw2()}
+function draw2(){const [c,g]=cv("c2"),W=c.width,H=c.height;g.clearRect(0,0,W,H);
+ const px=x=>50+x/20*(W-70),py=y=>H-30-y/42*(H-50);
+ grid(g,W,H,px,py,[0,5,10,15,20],[0,10,20,30,40],"t (phút)","d (km)");
+ g.strokeStyle="#c0392b";g.lineWidth=2.5;g.beginPath();g.moveTo(px(0),py(9.3));g.lineTo(px(20),py(9.3));g.stroke();
+ g.fillStyle="#c0392b";g.font="bold 17px sans-serif";g.fillText("d = 9,3",W-90,py(9.3)-8);
+ g.fillStyle="rgba(192,57,43,.22)";g.beginPath();g.moveTo(px(8.418),py(9.3));for(let x=8.418;x<=12.706;x+=.05)g.lineTo(px(x),py(dist(x/60)));g.lineTo(px(12.706),py(9.3));g.fill();
+ g.strokeStyle="#0e86a3";g.lineWidth=4;g.beginPath();for(let x=0;x<=20;x+=.1){const y=py(dist(x/60));x?g.lineTo(px(x),y):g.moveTo(px(x),y)}g.stroke();
+ const t=+$("t").value;dot(g,px(t),py(dist(t/60)),"#d9730d","");
+ g.fillStyle="#2a9d5c";g.font="bold 17px sans-serif";g.fillText("8,42",px(8.418)-14,H-40);g.fillText("12,71",px(12.706)-10,H-40)}
+function draw3(){const [c,g]=cv("c3"),W=c.width,H=c.height;g.clearRect(0,0,W,H);
+ const px=x=>50+x/40*(W-70),py=y=>H-30-y/12*(H-50);
+ grid(g,W,H,px,py,[0,10,20,30,40],[0,3,6,9,12],"τ (giây)","km");
+ g.strokeStyle="#2a9d5c";g.lineWidth=2.5;g.beginPath();g.moveTo(px(0),py(1));g.lineTo(px(40),py(1));g.stroke();
+ g.strokeStyle="#0e86a3";g.lineWidth=4;g.beginPath();for(let x=0;x<=40;x+=.2){const y=py(Math.min(dmin(x),12));x?g.lineTo(px(x),y):g.moveTo(px(x),y)}g.stroke();
+ const tau=+$("tau").value;dot(g,px(tau),py(dmin(tau)),"#d9730d","");
+ $("tauv").textContent=tau.toFixed(1).replace(".",",");$("dmv").textContent=dmin(tau).toFixed(2).replace(".",",")}
+$("t").oninput=draw1;$("tau").oninput=draw3;draw1();draw3();
+// audio
+let au=null,seq=null;const order=["de","dh","b1","b2","b3","kq","bl"];
+function stop(){seq=null;if(au){au.pause();au=null}}
+function play(n,cb){if(au){au.pause()}au=new Audio("audio/"+n+".mp3");au.playbackRate=+$("rate").value;au.onended=cb||null;au.onerror=()=>{if("speechSynthesis"in window){}};au.play().catch(()=>{})}
+function setRate(){if(au)au.playbackRate=+$("rate").value}
+let cur=0;const map={1:"b1",2:"b2",3:"b3",4:"kq",5:"bl"};
+function sel(i){cur=i;for(let k=1;k<=5;k++)$("s"+k).classList.toggle("on",k==i);play(map[i]);if(i==3){$("t").value=10.56;draw1()}}
+function goStep(d){sel(Math.min(5,Math.max(1,(cur||0)+d)))}
+function playAll(){let i=1;const go=()=>{if(i>5)return;cur=i;for(let k=1;k<=5;k++)$("s"+k).classList.toggle("on",k==i);const n=map[i];i++;play(n,go)};play("de",()=>play("dh",go))}
+</script></body></html>
