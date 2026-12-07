@@ -644,6 +644,7 @@
         function open3DViewer(url, title) {
             if (!url || !url.startsWith('http')) { alert("Link mô hình không hợp lệ!"); return; }
             currentActive3DUrl = url;
+            if (window.innerWidth < 768) { window.open(url, '_blank'); return; } // điện thoại: mở toàn màn hình
             document.getElementById('view3DModalTitle').innerText = "🎲 " + title;
             document.getElementById('iframe3D').src = url;
             const modal = new bootstrap.Modal(document.getElementById('view3DModal'));
