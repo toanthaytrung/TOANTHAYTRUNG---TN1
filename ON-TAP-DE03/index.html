@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buổi ôn tập – Đề 03 Toán 10</title>
+<style>
+:root{--bg:#10192b;--panel:#1b2842;--line:#2f4166;--ink:#ffffff;--mute:#b9c6dd;--acc:#ffb020;--ok:#4be08a;--bad:#ff6b6b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Inter,Roboto,Arial,sans-serif;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100vh;padding:2vh 3vw}
+header{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:2.6vh;color:var(--mute);letter-spacing:.04em}
+#timeline{display:flex;gap:4px;margin:1.4vh 0 1vh;height:1.6vh}
+#timeline div{background:var(--line);border-radius:1vh;position:relative;overflow:hidden}
+#timeline div i{position:absolute;left:0;top:0;bottom:0;background:var(--acc);width:0}
+#timeline div.done i{width:100%;background:#5b7bb5}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:0}
+#title{font-size:7vh;font-weight:900;line-height:1.1}
+#sub{font-size:3.6vh;color:var(--mute);margin-top:1.2vh;font-weight:700}
+#clock{font-size:30vh;font-weight:900;font-variant-numeric:tabular-nums;line-height:1;margin:2vh 0;color:var(--acc);text-shadow:0 0 3vh rgba(255,176,32,.25)}
+#clock.low{color:var(--bad)}
+#clock.paused{opacity:.45}
+#note{font-size:4vh;font-weight:800;min-height:5vh}
+#key{width:100%;max-width:150vh;background:var(--panel);border:2px solid var(--line);border-radius:2vh;padding:2.2vh 2.5vw;margin-top:2vh;text-align:left;font-size:4.4vh;font-weight:800;line-height:1.5;max-height:46vh;overflow:auto}
+#key .g{display:flex;flex-wrap:wrap;gap:1.2vh 2.6vw}
+#key .c b{color:var(--acc);margin-right:.5vw}
+#key .t{color:var(--ok)} #key .f{color:var(--bad)}
+#key .row{margin:.6vh 0}
+#wave{font-size:3.6vh;color:var(--mute);margin-top:1.4vh;font-weight:700}
+footer{display:flex;justify-content:space-between;align-items:flex-end;gap:2vw}
+#ctl{display:flex;gap:1vw;flex-wrap:wrap;background:rgba(10,18,36,.85);padding:1vh 1vw;border-radius:2vh}
+#ctl button{background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:1.6vh;font-size:2.8vh;font-weight:800;padding:1.4vh 1.8vw;cursor:pointer;min-width:7vw}
+#ctl button:active{background:var(--acc);color:#111}
+#brand{text-align:right;border-top:.5vh solid var(--acc);padding-top:.8vh}
+#brand b{display:block;font-size:3.2vh}
+#brand span{font-size:2.6vh;color:var(--mute);font-weight:800}
+#vwrap{position:fixed;inset:0;background:#0d1830;z-index:5;display:none}
+#vwrap video{width:100%;height:100%;object-fit:contain;background:#0d1830}
+#ctl{position:fixed;left:2vw;bottom:2vh;z-index:20;transition:opacity .4s}
+body.guide #ctl{opacity:0}body.guide #ctl.show{opacity:1}
+body.guide #brand{display:none}
+#start{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;z-index:9;text-align:center}
+#start h1{font-size:8vh;margin:0;font-weight:900}
+#start p{font-size:3.6vh;color:var(--mute);margin:0;font-weight:700}
+#start button{font-size:5vh;font-weight:900;padding:2.4vh 5vw;border-radius:2.4vh;border:0;background:var(--acc);color:#111;cursor:pointer}
+#start .small{font-size:2.6vh}
+</style>
+</head>
+<body>
+<div id="start">
+  <h1>ÔN TẬP ĐỀ 03 – TOÁN 10</h1>
+  <p>Cuối học kì I · Trường THPT Số 1 Tư Nghĩa</p>
+  <button id="btnStart">▶ BẮT ĐẦU BUỔI HỌC</button>
+  <p class="small" id="resumeBox"></p>
+  <p class="small">Bấm một lần để mở âm thanh. Sau đó buổi học tự chạy.</p>
+</div>
+<div id="vwrap"><video id="vid" playsinline></video></div>
+<div id="app">
+  <header><div>TRƯỜNG THPT SỐ 1 TƯ NGHĨA · ÔN TẬP ĐỀ 03 – TOÁN 10</div><div id="nowtxt"></div></header>
+  <div id="timeline"></div>
+  <main>
+    <div id="title"></div>
+    <div id="sub"></div>
+    <div id="clock">00:00</div>
+    <div id="note"></div>
+    <div id="wave"></div>
+  </main>
+  <footer>
+    <div id="brand"><b>GV: Nguyễn Phỉ Đức Trung</b><span>Trường THPT Số 1 Tư Nghĩa</span></div>
+  </footer>
+</div>
+<div id="ctl">
+      <button id="bPause">⏸ Tạm dừng</button>
+      <button id="bPrev">⏮ Đoạn trước</button>
+      <button id="bNext">⏭ Qua đoạn</button>
+      <button id="bPlus">＋1 phút</button>
+      <button id="bMinus">－1 phút</button>
+      <button id="bMsg">📢 Giữ trật tự</button>
+    </div>
+
+<script>
+"use strict";
+// ===== CẤU HÌNH KỊCH BẢN (chỉnh số phút ở đây) =====
+const Q = new URLSearchParams(location.search);
+const SCALE = Q.get('demo') ? 2/60 : 1;          // ?demo=1 : 1 phút = 2 giây để chạy thử
+const KEYS = {
+ g1:[["Câu 1","B"],["2","D"],["3","B"],["4","C"],["5","C"],["6","B"],["7","C"],["8","A"],["9","A"],["10","D"],["11","D"],["12","A"]],
+};
+const PHASES = [
+ {id:'g0', type:'guide', title:'Mở đầu', est:24},
+ {id:'p1', type:'work',  title:'PHẦN I', sub:'12 câu trắc nghiệm nhiều phương án', min:20},
+ {id:'g1', type:'guide', title:'Đáp án & hướng dẫn · PHẦN I', est:74},
+ {id:'p2', type:'work',  title:'PHẦN II', sub:'2 câu đúng – sai (mỗi câu 4 ý)', min:10},
+ {id:'g2', type:'guide', title:'Đáp án & hướng dẫn · PHẦN II', est:64},
+ {id:'p3', type:'work',  title:'PHẦN III', sub:'4 câu trả lời ngắn', min:15},
+ {id:'g3', type:'guide', title:'Đáp án & hướng dẫn · PHẦN III', est:71},
+ {id:'p4', type:'work',  title:'PHẦN IV', sub:'Tự luận · 3 câu', min:18},
+ {id:'g4', type:'guide', title:'Hướng dẫn · PHẦN IV', est:90},
+ {id:'g5', type:'guide', title:'Tổng kết', est:15},
+];
+// ===== TRẠNG THÁI =====
+let idx=-1, startedAt=0, pausedAt=0, extra=0, paused=false, audio=null, audioDur=0, audioFailed=false, chimed={}, lastSave=0, wake=null;
+const $=id=>document.getElementById(id);
+const dur=p=>p.type==='work'? p.min*60*SCALE : (audioDur||p.est*SCALE);
+function fmt(s){s=Math.max(0,Math.ceil(s));const m=Math.floor(s/60),r=s%60;return String(m).padStart(2,'0')+':'+String(r).padStart(2,'0')}
+// ===== ÂM THANH CHUÔNG =====
+let ac=null;
+function beep(n=1,f=880){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){const t=ac.currentTime+i*.35,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.3);o.start(t);o.stop(t+.32)}}catch(e){}}
+// ===== TIMELINE =====
+function buildTimeline(){const tl=$('timeline');tl.innerHTML='';const tot=PHASES.reduce((s,p)=>s+(p.type==='work'?p.min*60:p.est),0);
+ PHASES.forEach((p,i)=>{const d=document.createElement('div');d.style.flex=(p.type==='work'?p.min*60:p.est);d.id='tl'+i;d.innerHTML='<i></i>';tl.appendChild(d)})}
+function paintTimeline(frac){PHASES.forEach((p,i)=>{const d=$('tl'+i);d.classList.toggle('done',i<idx);d.firstChild.style.width=(i===idx?Math.min(100,frac*100)+'%':'')})}
+// ===== ĐIỀU KHIỂN PHA =====
+function goto(i,keepExtra){
+  if(audio){audio.pause();audio=null}
+  idx=Math.max(0,Math.min(PHASES.length,i)); extra=0; chimed={}; audioDur=0; audioFailed=false; paused=false;
+  if(idx>=PHASES.length){finish();return}
+  const p=PHASES[idx]; startedAt=performance.now();
+  $('title').textContent=p.title; $('sub').textContent=p.sub||''; $('wave').textContent='';
+  document.body.classList.toggle('guide',p.type==='guide');$('app').style.visibility=p.type==='guide'?'hidden':'visible';$('vwrap').style.display=p.type==='guide'?'block':'none';
+  $('note').textContent=p.type==='work'?'Các em làm bài. Không trao đổi.':'';
+  $('bPlus').style.display=$('bMinus').style.display=p.type==='work'?'':'none';
+  $('nowtxt').textContent=`Đoạn ${idx+1}/${PHASES.length}`;
+  if(p.type==='work') beep(2,660);
+  if(p.type==='guide') playGuide(p);
+  save();
+}
+function playGuide(p){
+  const v=$('vid');audio=v;
+  v.onloadedmetadata=()=>{audioDur=v.duration};
+  v.onended=()=>{setTimeout(()=>{if(PHASES[idx]===p)goto(idx+1)},1500)};
+  v.onerror=()=>{audioFailed=true};
+  v.src=VURL[p.id]||('video/'+p.id+'.mp4');v.currentTime=0;
+  if(SCALE!==1){v.playbackRate=16;v.muted=true}
+  v.play().catch(()=>{});
+}
+function finish(){$('vwrap').style.display='none';$('app').style.visibility='visible';document.body.classList.remove('guide');$('title').textContent='HẾT BUỔI HỌC';$('sub').textContent='Các em tự chấm bài và ghi lại những câu sai';$('clock').textContent='🎓';$('note').textContent='';localStorage.removeItem('de03state');releaseWake()}
+// ===== VÒNG LẶP =====
+function tick(){
+  if(idx<0||idx>=PHASES.length){requestAnimationFrame(tick);return}
+  const p=PHASES[idx];
+  const el=paused?(pausedAt-startedAt)/1000:(performance.now()-startedAt)/1000;
+  if(p.type==='work'){
+    const total=p.min*60*SCALE+extra, left=total-el;
+    $('clock').textContent=fmt(left/ (SCALE===1?1:SCALE) );   // hiển thị theo thời gian thật của buổi học
+    $('clock').classList.toggle('low',left<=300*SCALE);
+    $('clock').classList.toggle('paused',paused);
+    const mins=left/(60*SCALE);
+    [10,5,1].forEach(m=>{if(!chimed[m]&&mins<=m&&mins>m-0.2&&total/(60*SCALE)>m){chimed[m]=1;beep(m===1?3:1,m===1?990:780);$('note').textContent=`Còn ${m} phút.`;setTimeout(()=>{if(PHASES[idx]===p)$('note').textContent='Các em làm bài. Không trao đổi.'},6000)}});
+    paintTimeline(el/total);
+    if(left<=0&&!paused){beep(4,520);goto(idx+1)}
+  }else{
+    const t=audio&&!audioFailed&&audio.duration?audio.currentTime:el, d=audio&&audio.duration?audio.duration:p.est*SCALE;
+    $('clock').textContent=fmt(Math.max(0,d-t)); $('clock').classList.toggle('low',false); $('clock').classList.toggle('paused',paused);
+    paintTimeline(Math.min(1,t/d));
+    if((audioFailed||!audio)&&!paused&&el>=p.est*SCALE)goto(idx+1);
+  }
+  if(performance.now()-lastSave>2000){save();lastSave=performance.now()}
+  requestAnimationFrame(tick);
+}
+// ===== LƯU / TIẾP TỤC =====
+function save(){try{localStorage.setItem('de03state',JSON.stringify({idx,el:paused?(pausedAt-startedAt):(performance.now()-startedAt),extra,ts:Date.now()}))}catch(e){}}
+function loadSaved(){try{const s=JSON.parse(localStorage.getItem('de03state')||'null');if(s&&Date.now()-s.ts<15*60*1000&&s.idx>=0&&s.idx<PHASES.length)return s}catch(e){}return null}
+// ===== NÚT =====
+function togglePause(){
+  if(idx<0||idx>=PHASES.length)return;
+  if(!paused){paused=true;pausedAt=performance.now();if(audio)audio.pause();$('bPause').textContent='▶ Tiếp tục'}
+  else{paused=false;startedAt+=performance.now()-pausedAt;if(audio)audio.play();$('bPause').textContent='⏸ Tạm dừng'}
+}
+$('bPause').onclick=togglePause;
+$('bNext').onclick=()=>goto(idx+1);
+$('bPrev').onclick=()=>goto(idx-1);
+$('bPlus').onclick=()=>{extra+=60*SCALE};
+$('bMinus').onclick=()=>{extra-=60*SCALE};
+let msgT=null;$('bMsg').onclick=()=>{const n=$('note'),old=n.textContent;n.textContent='⚠ Các em giữ trật tự, tự làm bài.';beep(1,700);clearTimeout(msgT);msgT=setTimeout(()=>n.textContent=old,8000)};
+document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();togglePause()}else if(e.key==='ArrowRight')goto(idx+1);else if(e.key==='ArrowLeft')goto(idx-1);else if(e.key==='+')extra+=60*SCALE;else if(e.key==='-')extra-=60*SCALE});
+// ===== KHỞI ĐỘNG =====
+async function getWake(){try{wake=await navigator.wakeLock.request('screen')}catch(e){}}
+function releaseWake(){try{wake&&wake.release()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&idx>=0&&idx<PHASES.length)getWake()});
+buildTimeline();
+const saved=loadSaved();
+if(saved){$('resumeBox').innerHTML=`Có buổi học đang dở ở đoạn ${saved.idx+1}. <a href="#" id="resumeLink" style="color:#ffb020">Bấm đây để tiếp tục đúng chỗ cũ</a>`;
+  $('resumeLink').onclick=(e)=>{e.preventDefault();begin(saved)}}
+function begin(s){$('start').style.display='none';getWake();beep(1,880);goto(s?s.idx:0);if(s){startedAt=performance.now()-s.el;extra=s.extra||0}requestAnimationFrame(tick)}
+$('btnStart').onclick=()=>begin(null);
+// tải sẵn toàn bộ video về bộ nhớ (chạy được cả khi mất mạng giữa buổi)
+const VURL={};
+(async()=>{const g=PHASES.filter(p=>p.type==='guide');let n=0;const bt=$('btnStart');bt.disabled=true;
+ for(const p of g){try{const r=await fetch('video/'+p.id+'.mp4');const b=await r.blob();VURL[p.id]=URL.createObjectURL(b)}catch(e){}
+  n++;bt.textContent=`Đang tải video ${n}/${g.length}…`}
+ bt.disabled=false;bt.textContent='▶ BẮT ĐẦU BUỔI HỌC'})();
+// hiện thanh nút khi chạm/di chuột trong lúc chiếu video
+let hideT=null;function showCtl(){const c=$('ctl');c.classList.add('show');clearTimeout(hideT);hideT=setTimeout(()=>c.classList.remove('show'),3500)}
+['mousemove','touchstart','pointerdown'].forEach(e=>document.addEventListener(e,showCtl));
+</script>
+</body>
+</html>
